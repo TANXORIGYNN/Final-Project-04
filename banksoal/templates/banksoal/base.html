@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bank Soal Fasilkom UI{% endblock %}</title>
+    <script>
+        (function () {
+            const saved = localStorage.getItem('banksoal-theme');
+            if (saved === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            const savedLang = localStorage.getItem('banksoal-lang');
+            if (savedLang === 'en') {
+                document.documentElement.setAttribute('data-lang', 'en');
+                document.documentElement.lang = 'en';
+            } else {
+                document.documentElement.setAttribute('data-lang', 'id');
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Inter"', 'system-ui', 'sans-serif'],
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Inter"', 'system-ui', 'sans-serif'],
+                        mono: ['"SF Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+                    },
+                    colors: {
+                        cd: {
+                            primary: 'var(--cd-primary)',
+                            'primary-hover': 'var(--cd-primary-hover)',
+                            surface: 'var(--cd-surface)',
+                            card: 'var(--cd-card)',
+                            tray: 'var(--cd-tray)',
+                            tint: 'var(--cd-tint)',
+                            ink: 'var(--cd-ink)',
+                            muted: 'var(--cd-muted)',
+                            outline: 'var(--cd-outline)',
+                            success: 'var(--cd-success)',
+                            'success-bg': 'var(--cd-success-bg)',
+                            error: 'var(--cd-error)',
+                            'error-bg': 'var(--cd-error-bg)',
+                        }
+                    },
+                    transitionTimingFunction: {
+                        clearday: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --cd-primary: #1257E3;
+            --cd-primary-hover: #0E46BD;
+            --cd-surface: #FCFCFE;
+            --cd-card: rgba(255, 255, 255, 0.94);
+            --cd-card-solid: #FFFFFF;
+            --cd-tray: rgba(238, 242, 248, 0.84);
+            --cd-tint: #DCEBFD;
+            --cd-ink: #0B1220;
+            --cd-muted: #525D70;
+            --cd-outline: #7C8799;
+            --cd-hairline: rgba(11, 18, 32, 0.08);
+            --cd-hairline-strong: rgba(11, 18, 32, 0.16);
+            --cd-header-bg: rgba(255, 255, 255, 0.80);
+            --cd-header-border: rgba(11, 18, 32, 0.07);
+            --cd-header-inset: rgba(255, 255, 255, 0.92);
+            --cd-wash: rgba(220, 235, 253, 0.44);
+            --cd-success: #146334;
+            --cd-success-bg: #DFF5E4;
+            --cd-error: #B41E1B;
+            --cd-error-bg: #FDE7E5;
+            --cd-inverse-bg: #0B1220;
+            --cd-inverse-hover: #1B2740;
+            --cd-inverse-text: #FFFFFF;
+        }
+        html.dark {
+            --cd-primary: #3B82F6;
+            --cd-primary-hover: #2563EB;
+            --cd-surface: #070B14;
+            --cd-card: rgba(15, 23, 40, 0.88);
+            --cd-card-solid: #0F1728;
+            --cd-tray: rgba(22, 31, 51, 0.78);
+            --cd-tint: rgba(59, 130, 246, 0.20);
+            --cd-ink: #F5F7FC;
+            --cd-muted: #9EAAC2;
+            --cd-outline: #475569;
+            --cd-hairline: rgba(255, 255, 255, 0.09);
+            --cd-hairline-strong: rgba(255, 255, 255, 0.18);
+            --cd-header-bg: rgba(12, 18, 32, 0.80);
+            --cd-header-border: rgba(255, 255, 255, 0.10);
+            --cd-header-inset: rgba(255, 255, 255, 0.06);
+            --cd-wash: rgba(37, 99, 235, 0.14);
+            --cd-success: #4ADE80;
+            --cd-success-bg: rgba(22, 163, 74, 0.18);
+            --cd-error: #FB7185;
+            --cd-error-bg: rgba(225, 29, 72, 0.18);
+            --cd-inverse-bg: #F5F7FC;
+            --cd-inverse-hover: #DCEBFD;
+            --cd-inverse-text: #0B1220;
+        }
+        body {
+            background-color: var(--cd-surface);
+            color: var(--cd-ink);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+            letter-spacing: -0.011em;
+            font-feature-settings: "cv11" 1, "ss01" 1;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        h1, h2, h3 {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+            font-feature-settings: "cv11" 1, "ss01" 1;
+            text-wrap: balance;
+        }
+        a[href], button:not(:disabled), select:not(:disabled), summary, label[for] {
+            cursor: pointer;
+        }
+        button:disabled, select:disabled, input:disabled {
+            cursor: not-allowed;
+        }
+        :focus-visible {
+            outline: 2px solid var(--cd-primary);
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums lining-nums;
+        }
+        .border-hairline { border-color: var(--cd-hairline); }
+        .border-hairline-strong { border-color: var(--cd-hairline-strong); }
+        .divide-hairline > :not([hidden]) ~ :not([hidden]) { border-color: var(--cd-hairline); }
+        .btn-inverse {
+            background-color: var(--cd-inverse-bg);
+            color: var(--cd-inverse-text);
+        }
+        .btn-inverse:hover {
+            background-color: var(--cd-inverse-hover);
+        }
+        .tray-wash {
+            background: linear-gradient(to top, var(--cd-wash) 0%, transparent 48%);
+        }
+        .btn-primary-glow {
+            box-shadow: 0 12px 24px -6px rgba(18, 87, 227, 0.30);
+        }
+        /* Conic ring brand mark */
+        .brand-ring {
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            background: conic-gradient(from 210deg, #DCEBFD 0deg, #1257E3 210deg, #981B32 320deg, #DCEBFD 360deg);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+        }
+        .brand-ring-light {
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            background: conic-gradient(from 210deg, rgba(255,255,255,0.35) 0deg, #FFFFFF 220deg, rgba(255,140,160,0.9) 330deg, rgba(255,255,255,0.35) 360deg);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+        }
+        /* Silky Natural-Flow Makara Fluid Background Canvas */
+        #makara-fluid-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
+        }
+        /* Clearday Floating Glass Pill Header */
+        #site-header.is-floating {
+            max-width: 1280px;
+            border-radius: 9999px;
+            background-color: var(--cd-header-bg);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1px solid var(--cd-header-border);
+            box-shadow: 0 14px 36px -18px rgba(18, 52, 120, 0.22), inset 0 1px 0 var(--cd-header-inset);
+            color: var(--cd-ink);
+        }
+        /* Sun / Moon Pill Theme Switch */
+        .theme-switch {
+            background-color: #F4F7FB;
+            border: 1px solid rgba(11, 18, 32, 0.08);
+        }
+        .theme-switch .slot-sun {
+            background-color: #E2E8F0;
+            color: #0B1220;
+        }
+        .theme-switch .slot-moon {
+            background-color: transparent;
+            color: #64748B;
+        }
+        html.dark .theme-switch {
+            background-color: #0D111C;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        html.dark .theme-switch .slot-sun {
+            background-color: transparent;
+            color: #94A3B8;
+        }
+        html.dark .theme-switch .slot-moon {
+            background-color: #293452;
+            color: #FFFFFF;
+        }
+        /* ID / EN Pill Language Switch (matching Sun / Moon pill aesthetic) */
+        .lang-switch .slot-id {
+            background-color: #E2E8F0;
+            color: #0B1220;
+        }
+        .lang-switch .slot-en {
+            background-color: transparent;
+            color: #64748B;
+        }
+        html[data-lang="en"] .lang-switch .slot-id {
+            background-color: transparent;
+            color: #64748B;
+        }
+        html[data-lang="en"] .lang-switch .slot-en {
+            background-color: #E2E8F0;
+            color: #0B1220;
+        }
+        html.dark .lang-switch .slot-id {
+            background-color: #293452;
+            color: #FFFFFF;
+        }
+        html.dark .lang-switch .slot-en {
+            background-color: transparent;
+            color: #94A3B8;
+        }
+        html.dark[data-lang="en"] .lang-switch .slot-id {
+            background-color: transparent;
+            color: #94A3B8;
+        }
+        html.dark[data-lang="en"] .lang-switch .slot-en {
+            background-color: #293452;
+            color: #FFFFFF;
+        }
+        .credit-gradient {
+            background: linear-gradient(115deg, #0E2B6B 0%, #1257E3 46%, #981B32 88%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        html.dark .credit-gradient {
+            background: linear-gradient(115deg, #60A5FA 0%, #93C5FD 46%, #FB7185 88%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col overflow-x-clip relative">
+
+    <!-- Silky Natural-Flow Makara Blue-Red Fluid Background -->
+    <canvas id="makara-fluid-canvas" aria-hidden="true"></canvas>
+
+    <!-- Skip to Content -->
+    <a href="#main-content"
+       class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-cd-card focus:text-cd-ink focus:border focus:border-hairline-strong focus:text-sm focus:font-medium">
+        Lewati ke konten utama
+    </a>
+
+    <!-- Floating / Top Header (Clearday) -->
+    <div class="fixed top-0 inset-x-0 z-50 pointer-events-none px-4 sm:px-6">
+        <header id="site-header"
+                data-hero-page="{% block is_hero_page %}false{% endblock %}"
+                class="pointer-events-auto mx-auto transition-all duration-300 ease-clearday h-16 px-4 sm:px-5 flex items-center justify-between gap-3 is-floating mt-3.5">
+            <!-- Brand -->
+            <a href="{% url 'banksoal:home' %}" class="flex items-center gap-2.5 shrink-0 min-h-[44px] whitespace-nowrap">
+                <span aria-hidden="true" class="brand-ring header-ring-dark"></span>
+                <span aria-hidden="true" class="brand-ring-light header-ring-light hidden"></span>
+                <span class="font-semibold text-[18px] tracking-[-0.025em] leading-none">Bank Soal</span>
+            </a>
+
+            <!-- Center Nav Pill -->
+            <nav aria-label="Navigasi utama" class="hidden xl:flex items-center gap-0.5 p-1 rounded-full header-nav-group shrink-0">
+                <a href="{% url 'banksoal:home' %}"
+                   data-en="Home"
+                   class="h-9 px-2.5 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray">
+                    Beranda
+                </a>
+                <a href="{% url 'banksoal:home' %}?prodi=IK#pilih-semester"
+                   data-en="Computer Science"
+                   class="h-9 px-2.5 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray">
+                    Ilmu Komputer
+                </a>
+                <a href="{% url 'banksoal:home' %}?prodi=KKI#pilih-semester"
+                   data-en="Computer Science IUP"
+                   class="h-9 px-2.5 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray">
+                    Ilmu Komputer KKI
+                </a>
+                <a href="{% url 'banksoal:home' %}?prodi=SI#pilih-semester"
+                   data-en="Information Systems"
+                   class="h-9 px-2.5 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray">
+                    Sistem Informasi
+                </a>
+                <a href="{% url 'banksoal:home' %}?prodi=AI#pilih-semester"
+                   data-en="Artificial Intelligence"
+                   class="h-9 px-2.5 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray">
+                    Kecerdasan Artifisial
+                </a>
+                {% if user.is_authenticated and user.profile.is_asdos %}
+                <a href="{% url 'banksoal:dashboard_asdos' %}"
+                   data-en="TA Dashboard"
+                   class="h-9 px-2.5 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray">
+                    Dashboard Asdos
+                </a>
+                {% endif %}
+            </nav>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- ID / EN Pill Toggle -->
+                <button id="lang-toggle"
+                        type="button"
+                        aria-label="Ubah bahasa Indonesia atau Inggris"
+                        aria-pressed="false"
+                        class="theme-switch lang-switch h-9 p-1 rounded-full inline-flex items-center gap-0.5 transition duration-200 shrink-0">
+                    <span aria-hidden="true" class="slot-id w-7 h-7 rounded-full text-[11.5px] font-semibold inline-flex items-center justify-center transition duration-200">ID</span>
+                    <span aria-hidden="true" class="slot-en w-7 h-7 rounded-full text-[11.5px] font-semibold inline-flex items-center justify-center transition duration-200">EN</span>
+                </button>
+
+                <button id="theme-toggle"
+                        type="button"
+                        aria-label="Ubah tema tampilan terang atau gelap"
+                        aria-pressed="false"
+                        class="theme-switch h-9 p-1 rounded-full inline-flex items-center gap-0.5 transition duration-200 shrink-0">
+                    <span aria-hidden="true" class="slot-sun w-7 h-7 rounded-full inline-flex items-center justify-center transition duration-200">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+                            <path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                        </svg>
+                    </span>
+                    <span aria-hidden="true" class="slot-moon w-7 h-7 rounded-full inline-flex items-center justify-center transition duration-200">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                        </svg>
+                    </span>
+                </button>
+
+                {% if user.is_authenticated %}
+                    <div class="hidden sm:inline-flex items-center gap-2 h-9 px-3 rounded-full bg-cd-tray text-cd-ink text-[13.5px] font-medium header-user-pill">
+                        <span class="truncate max-w-[130px]">{{ user.profile.nama_lengkap|default:user.username }}</span>
+                        <span class="h-5 px-2 rounded-full text-[11.5px] font-medium inline-flex items-center
+                            {% if user.profile.is_asdos %}bg-cd-tint text-cd-primary{% else %}bg-cd-card text-cd-muted{% endif %}">
+                            {% if user.profile.is_asdos %}Asdos{% else %}Mahasiswa{% endif %}
+                        </span>
+                    </div>
+                    <form method="post" action="{% url 'banksoal:logout' %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit"
+                                data-en="Sign Out"
+                                class="h-9 px-3.5 rounded-full text-[13.5px] font-medium inline-flex items-center btn-inverse transition duration-150 whitespace-nowrap">
+                            Keluar
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'banksoal:login' %}?next={% url 'banksoal:dashboard_asdos' %}"
+                       title="Login khusus Asisten Dosen melalui SSO UI"
+                       class="h-9 pl-3.5 pr-1.5 rounded-full text-[13.5px] font-medium inline-flex items-center gap-2 bg-[#1257E3] hover:bg-[#0E46BD] text-white btn-primary-glow transition duration-150 group shrink-0 whitespace-nowrap">
+                        <span data-en="TA Login (SSO UI)">Login Asdos (SSO UI)</span>
+                        <span aria-hidden="true" class="w-6 h-6 rounded-full bg-white text-[#1257E3] inline-flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                        </span>
+                    </a>
+                {% endif %}
+            </div>
+        </header>
+    </div>
+
+    <!-- Django Messages -->
+    {% if messages %}
+    <div class="relative z-30 max-w-[1200px] mx-auto w-full px-5 sm:px-8 pt-24 space-y-2.5">
+        {% for message in messages %}
+        <div role="status" class="px-4 py-3 rounded-[14px] text-[14px] font-medium border flex items-center gap-2.5 backdrop-blur-md
+            {% if message.tags == 'error' %}
+                bg-cd-error-bg text-cd-error border-cd-error/25
+            {% elif message.tags == 'success' %}
+                bg-cd-success-bg text-cd-success border-cd-success/25
+            {% else %}
+                bg-cd-tint text-cd-primary border-cd-primary/25
+            {% endif %}">
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main id="main-content" class="relative z-10 flex-1 w-full">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Clearday Footer -->
+    <footer class="relative z-10 pt-16 mt-auto">
+        <div class="max-w-[1200px] mx-auto px-5 sm:px-8">
+            <div class="py-8 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <a href="{% url 'banksoal:home' %}" class="inline-flex items-center gap-2.5">
+                        <span aria-hidden="true" class="brand-ring"></span>
+                        <span class="font-semibold text-[18px] tracking-[-0.02em] text-cd-ink">Bank Soal Fasilkom UI</span>
+                    </a>
+                    <p data-en="Internal archive of lab exercises, quizzes, midterms, and finals for students and teaching assistants."
+                       class="text-[14px] text-cd-muted">
+                        Arsip internal soal asistensi, kuis, UTS, dan UAS untuk mahasiswa serta asisten dosen.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4 text-[14px]">
+                    <button id="fluid-motion-toggle"
+                            type="button"
+                            aria-pressed="false"
+                            class="h-10 px-3.5 rounded-full bg-cd-tray hover:bg-cd-tint text-[13px] font-medium text-cd-ink transition">
+                        Pause Fluid
+                    </button>
+                    <a href="{% url 'banksoal:home' %}" data-en="Home" class="min-h-[44px] inline-flex items-center text-cd-muted hover:text-cd-ink font-medium transition">
+                        Beranda
+                    </a>
+                    {% if user.is_authenticated and user.profile.is_asdos %}
+                    <a href="{% url 'banksoal:dashboard_asdos' %}" data-en="TA Dashboard" class="min-h-[44px] inline-flex items-center text-cd-muted hover:text-cd-ink font-medium transition">
+                        Dashboard Asdos
+                    </a>
+                    {% endif %}
+                    <a href="#main-content" data-en="Back to Top" class="min-h-[44px] inline-flex items-center gap-1 text-cd-primary hover:text-cd-primary-hover font-medium transition">
+                        Kembali ke Atas
+                    </a>
+                </div>
+            </div>
+
+            <div class="pb-10 pt-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-[13px] text-cd-muted">
+                <p>&copy; 2026 Bank Soal Fasilkom UI</p>
+                <p class="font-medium tracking-[-0.015em] text-[15px] credit-gradient">
+                    Developed by Azis, Tristan, and Sarah with the help of AI
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Theme, Floating Header, and Silky Natural-Flow Makara Fluid Engine -->
+    <script>
+        (function () {
+            /* 1. Theme Toggle */
+            const themeBtn = document.getElementById('theme-toggle');
+            function syncThemeAria() {
+                if (themeBtn) {
+                    themeBtn.setAttribute('aria-pressed', document.documentElement.classList.contains('dark') ? 'true' : 'false');
+                }
+            }
+            syncThemeAria();
+            if (themeBtn) {
+                themeBtn.addEventListener('click', function () {
+                    const isDark = document.documentElement.classList.toggle('dark');
+                    localStorage.setItem('banksoal-theme', isDark ? 'dark' : 'light');
+                    syncThemeAria();
+                });
+            }
+
+            /* 1b. Language Toggle (ID / EN) */
+            const langBtn = document.getElementById('lang-toggle');
+            function applyLanguage(lang) {
+                document.documentElement.setAttribute('data-lang', lang);
+                document.documentElement.lang = lang;
+                if (langBtn) langBtn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+
+                document.querySelectorAll('[data-en]').forEach(function (el) {
+                    if (el.dataset.id === undefined) el.dataset.id = el.textContent;
+                    el.textContent = lang === 'en' ? el.dataset.en : el.dataset.id;
+                });
+                document.querySelectorAll('[data-en-placeholder]').forEach(function (el) {
+                    if (el.dataset.idPlaceholder === undefined) el.dataset.idPlaceholder = el.getAttribute('placeholder') || '';
+                    el.setAttribute('placeholder', lang === 'en' ? el.dataset.enPlaceholder : el.dataset.idPlaceholder);
+                });
+                window.dispatchEvent(new CustomEvent('banksoal:langchange', { detail: { lang: lang } }));
+            }
+            window.applyBankSoalLang = applyLanguage;
+            applyLanguage(localStorage.getItem('banksoal-lang') === 'en' ? 'en' : 'id');
+
+            if (langBtn) {
+                langBtn.addEventListener('click', function () {
+                    const next = document.documentElement.getAttribute('data-lang') === 'en' ? 'id' : 'en';
+                    localStorage.setItem('banksoal-lang', next);
+                    applyLanguage(next);
+                });
+            }
+
+            /* 2. Clearday Floating Pill Header Transition on Hero Pages */
+            const header = document.getElementById('site-header');
+            if (header && header.dataset.heroPage === 'true') {
+                const ringDark = header.querySelector('.header-ring-dark');
+                const ringLight = header.querySelector('.header-ring-light');
+                const navGroup = header.querySelector('.header-nav-group');
+                const navLinks = header.querySelectorAll('.header-nav-link');
+                const userPill = header.querySelector('.header-user-pill');
+
+                function updateHeader() {
+                    const scrolled = window.scrollY > 14;
+                    if (scrolled) {
+                        header.classList.add('is-floating', 'mt-3.5');
+                        header.classList.remove('text-white', 'bg-transparent', 'max-w-[1320px]', 'mt-2');
+                        if (ringDark) ringDark.classList.remove('hidden');
+                        if (ringLight) ringLight.classList.add('hidden');
+                        if (navGroup) navGroup.classList.remove('bg-white/10', 'backdrop-blur-md', 'border', 'border-white/20');
+                        navLinks.forEach(a => {
+                            a.classList.remove('text-white/90', 'hover:bg-white/15');
+                            a.classList.add('text-cd-ink', 'hover:bg-cd-tray');
+                        });
+                        if (userPill) {
+                            userPill.classList.remove('bg-white/15', 'text-white');
+                            userPill.classList.add('bg-cd-tray', 'text-cd-ink');
+                        }
+                    } else {
+                        header.classList.remove('is-floating', 'mt-3.5');
+                        header.classList.add('text-white', 'bg-transparent', 'max-w-[1320px]', 'mt-2');
+                        if (ringDark) ringDark.classList.add('hidden');
+                        if (ringLight) ringLight.classList.remove('hidden');
+                        if (navGroup) navGroup.classList.add('bg-white/10', 'backdrop-blur-md', 'border', 'border-white/20');
+                        navLinks.forEach(a => {
+                            a.classList.add('text-white/90', 'hover:bg-white/15');
+                            a.classList.remove('text-cd-ink', 'hover:bg-cd-tray');
+                        });
+                        if (userPill) {
+                            userPill.classList.add('bg-white/15', 'text-white');
+                            userPill.classList.remove('bg-cd-tray', 'text-cd-ink');
+                        }
+                    }
+                }
+                updateHeader();
+                window.addEventListener('scroll', updateHeader, { passive: true });
+            }
+
+            /* 3. Silky Natural-Flow WebGL Makara Fluid Canvas */
+            const canvas = document.getElementById('makara-fluid-canvas');
+            const motionBtn = document.getElementById('fluid-motion-toggle');
+            if (!canvas) return;
+
+            const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+            if (!gl) {
+                canvas.style.background = 'radial-gradient(70% 65% at 82% 20%, rgba(160,20,52,0.18), transparent 65%), radial-gradient(70% 65% at 18% 25%, rgba(29,78,216,0.18), transparent 65%), var(--cd-surface)';
+                if (motionBtn) motionBtn.style.display = 'none';
+                return;
+            }
+
+            const vsSource = `
+                attribute vec2 a_pos;
+                void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
+            `;
+
+            const fsSource = `
+                precision highp float;
+                uniform vec2 u_res;
+                uniform float u_time;
+                uniform float u_dark;
+                uniform vec2 u_mouse;
+                uniform vec2 u_vel;
+
+                void main() {
+                    vec2 uv = gl_FragCoord.xy / u_res.xy;
+                    float aspect = u_res.x / max(u_res.y, 1.0);
+                    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
+                    vec2 m = (u_mouse - 0.5) * vec2(aspect, 1.0);
+
+                    vec2 diff = p - m;
+                    float dist2 = dot(diff, diff);
+                    float influence = exp(-dist2 * 2.4);
+                    vec2 swirl = vec2(-diff.y, diff.x) * (0.12 + length(u_vel) * 0.45);
+                    vec2 q = p - (u_vel * 0.28 + swirl) * influence;
+
+                    float t = u_time * 0.22;
+                    for (int i = 1; i <= 3; i++) {
+                        float fi = float(i);
+                        q.x += (0.24 / fi) * sin(fi * 1.65 * q.y + t + fi * 1.1);
+                        q.y += (0.24 / fi) * cos(fi * 1.55 * q.x - t * 0.85 + fi * 0.7);
+                    }
+
+                    float flowA = 0.5 + 0.5 * sin(q.x * 1.8 + q.y * 1.2 + t * 0.5);
+                    float flowB = 0.5 + 0.5 * cos(q.y * 1.9 - q.x * 1.1 - t * 0.4);
+                    float silk = smoothstep(0.12, 0.92, flowA * 0.6 + flowB * 0.4);
+
+                    float redBalance = clamp(
+                        smoothstep(-0.65, 0.75, q.x * 0.55 - q.y * 0.25 + (flowB - 0.5) * 0.55),
+                        0.0, 1.0
+                    );
+
+                    float centerCalm = 1.0 - 0.26 * exp(-dot(p * vec2(0.85, 1.1), p * vec2(0.85, 1.1)) * 1.8);
+                    float pointerSheen = exp(-dist2 * 3.2) * (0.10 + min(length(u_vel) * 0.16, 0.12));
+
+                    /* Dark mode */
+                    vec3 dBase = vec3(0.027, 0.043, 0.078);
+                    vec3 dBlue = vec3(0.080, 0.250, 0.650);
+                    vec3 dRed = vec3(0.540, 0.080, 0.205);
+                    vec3 dMix = mix(dBlue, dRed, redBalance);
+                    float dStrength = (0.16 + silk * 0.26) * centerCalm + pointerSheen;
+                    vec3 colDark = mix(dBase, dMix, clamp(dStrength, 0.0, 0.56));
+
+                    /* Light mode: whisper-soft Clearday blue + blush Makara */
+                    vec3 lBase = vec3(0.988, 0.988, 0.996);
+                    vec3 lBlue = vec3(0.825, 0.900, 0.995);
+                    vec3 lRed = vec3(0.988, 0.865, 0.898);
+                    vec3 lMix = mix(lBlue, lRed, redBalance);
+                    float lStrength = (0.14 + silk * 0.22) * centerCalm + pointerSheen * 0.65;
+                    vec3 colLight = mix(lBase, lMix, clamp(lStrength, 0.0, 0.42));
+
+                    gl_FragColor = vec4(mix(colLight, colDark, u_dark), 1.0);
+                }
+            `;
+
+            function compile(type, src) {
+                const s = gl.createShader(type);
+                gl.shaderSource(s, src);
+                gl.compileShader(s);
+                return s;
+            }
+            const prog = gl.createProgram();
+            gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+            gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+            gl.linkProgram(prog);
+            gl.useProgram(prog);
+
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+            const locPos = gl.getAttribLocation(prog, 'a_pos');
+            gl.enableVertexAttribArray(locPos);
+            gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+
+            const uRes = gl.getUniformLocation(prog, 'u_res');
+            const uTime = gl.getUniformLocation(prog, 'u_time');
+            const uDark = gl.getUniformLocation(prog, 'u_dark');
+            const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+            const uVel = gl.getUniformLocation(prog, 'u_vel');
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                canvas.width = Math.floor(window.innerWidth * dpr);
+                canvas.height = Math.floor(window.innerHeight * dpr);
+                gl.viewport(0, 0, canvas.width, canvas.height);
+            }
+            resize();
+            window.addEventListener('resize', resize, { passive: true });
+
+            let targetX = 0.55, targetY = 0.55;
+            let smoothX = 0.55, smoothY = 0.55;
+            let velX = 0.0, velY = 0.0;
+
+            window.addEventListener('pointermove', function (e) {
+                targetX = e.clientX / Math.max(window.innerWidth, 1);
+                targetY = 1.0 - (e.clientY / Math.max(window.innerHeight, 1));
+            }, { passive: true });
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let paused = reducedMotion;
+            let darkBlend = document.documentElement.classList.contains('dark') ? 1.0 : 0.0;
+            let elapsed = 2.0;
+            let prevTs = performance.now();
+
+            function syncMotionBtn() {
+                if (!motionBtn) return;
+                motionBtn.textContent = paused ? 'Play Fluid' : 'Pause Fluid';
+                motionBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+            }
+            syncMotionBtn();
+
+            if (motionBtn) {
+                motionBtn.addEventListener('click', function () {
+                    paused = !paused;
+                    syncMotionBtn();
+                    if (!paused) {
+                        prevTs = performance.now();
+                        requestAnimationFrame(frame);
+                    }
+                });
+            }
+
+            function renderOnce() {
+                gl.uniform2f(uRes, canvas.width, canvas.height);
+                gl.uniform1f(uTime, elapsed);
+                gl.uniform1f(uDark, darkBlend);
+                gl.uniform2f(uMouse, smoothX, smoothY);
+                gl.uniform2f(uVel, velX, velY);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            }
+
+            function frame(ts) {
+                const dt = Math.min(0.05, (ts - prevTs) / 1000);
+                prevTs = ts;
+                if (!paused) {
+                    elapsed += dt;
+                    const prevX = smoothX;
+                    const prevY = smoothY;
+                    const ease = Math.min(1, dt * 3.2);
+                    smoothX += (targetX - smoothX) * ease;
+                    smoothY += (targetY - smoothY) * ease;
+                    const instVx = (smoothX - prevX) / Math.max(dt, 0.008);
+                    const instVy = (smoothY - prevY) / Math.max(dt, 0.008);
+                    velX += (Math.max(-1.2, Math.min(1.2, instVx)) - velX) * Math.min(1, dt * 4.0);
+                    velY += (Math.max(-1.2, Math.min(1.2, instVy)) - velY) * Math.min(1, dt * 4.0);
+                }
+                const targetDark = document.documentElement.classList.contains('dark') ? 1.0 : 0.0;
+                darkBlend += (targetDark - darkBlend) * Math.min(1, dt * 6.0);
+                renderOnce();
+                if (!paused || Math.abs(targetDark - darkBlend) > 0.005) {
+                    requestAnimationFrame(frame);
+                }
+            }
+
+            if (themeBtn) {
+                themeBtn.addEventListener('click', function () {
+                    if (paused) {
+                        prevTs = performance.now();
+                        requestAnimationFrame(frame);
+                    }
+                });
+            }
+
+            renderOnce();
+            if (!paused) requestAnimationFrame(frame);
+        })();
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

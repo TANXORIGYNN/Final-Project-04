@@ -1,0 +1,332 @@
+{% extends "banksoal/base.html" %}
+
+{% block title %}{{ matkul.nama_tampil }} | Bank Soal Fasilkom UI{% endblock %}
+
+{% block content %}
+<div class="relative pt-28 sm:pt-32 pb-12">
+    <div class="relative max-w-[1200px] mx-auto px-5 sm:px-8">
+        <!-- Breadcrumb -->
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-[14px] text-cd-muted mb-8">
+            <a href="{% url 'banksoal:home' %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
+               data-en="Home"
+               class="hover:text-cd-ink transition font-medium inline-flex items-center min-h-[44px]">
+                Beranda
+            </a>
+            <svg aria-hidden="true" class="w-4 h-4 text-cd-outline" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            <a href="{% url 'banksoal:daftar_matkul' matkul.semester.id %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
+               {% if matkul.semester.urutan == 9 %}data-en="Elective Courses"{% endif %}
+               class="hover:text-cd-ink transition font-medium inline-flex items-center min-h-[44px]">
+                {{ matkul.semester.nama }}
+            </a>
+            <svg aria-hidden="true" class="w-4 h-4 text-cd-outline" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            <span {% if prodi_aktif != 'KKI' %}data-en="{{ matkul.nama_en }}"{% endif %} class="text-cd-ink font-medium">{{ matkul.nama_tampil }}</span>
+        </nav>
+
+        <!-- Header Mata Kuliah -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-9">
+            <div>
+                <div class="flex flex-wrap items-center gap-2 mb-4">
+                    <span class="h-7 px-3 rounded-full bg-cd-tray text-cd-ink text-[13px] font-medium font-mono tabular-nums inline-flex items-center backdrop-blur-sm">
+                        {{ matkul.kode_mk }}
+                    </span>
+                    {% if matkul.sks %}
+                    <span data-en="{{ matkul.sks }} Credits"
+                          class="h-7 px-3 rounded-full bg-cd-tray text-cd-muted text-[13px] font-medium tabular-nums inline-flex items-center backdrop-blur-sm">
+                        {{ matkul.sks }} SKS
+                    </span>
+                    {% endif %}
+                    <span {% if matkul.semester.urutan == 9 %}data-en="Elective Courses"{% endif %}
+                          class="h-7 px-3 rounded-full bg-cd-tray text-cd-muted text-[13px] font-medium inline-flex items-center backdrop-blur-sm">
+                        {{ matkul.semester.nama }}
+                    </span>
+                    <span data-en="{{ total_semua_soal }} Problems Available"
+                          class="h-7 px-3 rounded-full bg-cd-tint text-cd-primary text-[13px] font-medium tabular-nums inline-flex items-center">
+                        {{ total_semua_soal }} Soal Tersedia
+                    </span>
+                </div>
+
+                <h1 {% if prodi_aktif != 'KKI' %}data-en="{{ matkul.nama_en }}"{% endif %}
+                    class="font-semibold tracking-[-0.03em] leading-[1.1] text-[clamp(28px,3vw,40px)] text-cd-ink">
+                    {{ matkul.nama_tampil }}
+                </h1>
+            </div>
+
+            {% if user.is_authenticated and user.profile.is_asdos %}
+            <a href="{% url 'banksoal:tambah_soal' %}"
+               class="h-12 pl-6 pr-2 rounded-full bg-[#1257E3] hover:bg-[#0E46BD] text-white text-[15px] font-medium inline-flex items-center gap-3 btn-primary-glow transition duration-150 shrink-0 group">
+                <span data-en="Upload Problem">Upload Soal</span>
+                <span aria-hidden="true" class="w-8 h-8 rounded-full bg-white text-[#1257E3] inline-flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                </span>
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Announcement Asdos (Clearday Tray Card) -->
+        <section aria-labelledby="announcement-heading" class="rounded-[28px] bg-cd-tray p-2 mb-8 backdrop-blur-md">
+            <div class="bg-cd-card rounded-[20px] p-6 border border-hairline">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cd-error" aria-hidden="true"></span>
+                        <h2 id="announcement-heading" data-en="TA Announcements" class="font-semibold text-[16px] tracking-[-0.015em] text-cd-ink">
+                            Announcement Asdos
+                        </h2>
+                        <span data-en="{{ pengumuman_asdos|length }} Latest"
+                              class="h-6 px-2.5 rounded-full bg-cd-error-bg text-cd-error text-[12px] font-medium tabular-nums inline-flex items-center">
+                            {{ pengumuman_asdos|length }} Terbaru
+                        </span>
+                    </div>
+
+                    {% if user.is_authenticated and user.profile.is_asdos %}
+                    <a href="{% url 'banksoal:tambah_soal' %}"
+                       data-en="Add Note / Announcement"
+                       class="text-[14px] font-medium text-cd-primary hover:underline min-h-[36px] inline-flex items-center">
+                        Tambah Catatan / Pengumuman
+                    </a>
+                    {% endif %}
+                </div>
+
+                {% if pengumuman_asdos %}
+                <div class="divide-y divide-hairline">
+                    {% for item in pengumuman_asdos %}
+                    <div class="py-4 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="space-y-1 flex-1">
+                            <div class="flex flex-wrap items-center gap-2 text-[13px]">
+                                <span class="font-semibold text-cd-ink">
+                                    {% if item.uploaded_by %}
+                                        {{ item.uploaded_by.profile.nama_lengkap|default:item.uploaded_by.username }}
+                                    {% else %}
+                                        Tim Asdos
+                                    {% endif %}
+                                </span>
+                                <span class="text-cd-muted tabular-nums">&middot; {{ item.created_at|date:"d M Y" }}</span>
+                                <span class="h-6 px-2.5 rounded-full bg-cd-tray text-cd-muted text-[12px] font-medium inline-flex items-center">
+                                    {{ item.get_kategori_display }}
+                                </span>
+                            </div>
+                            <p class="text-[15px] text-cd-ink leading-[1.55]">
+                                {{ item.deskripsi }}
+                            </p>
+                            <p class="text-[13px] text-cd-muted">
+                                <span data-en="Related:">Terkait:</span> {{ item.judul }}
+                            </p>
+                        </div>
+                        <a href="{{ item.file_url }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           data-en="Open Attachment"
+                           class="h-10 px-4 rounded-full bg-cd-tray hover:bg-cd-tint text-[13px] font-medium text-cd-ink inline-flex items-center shrink-0 transition">
+                            Buka Lampiran
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p data-en="No announcements from Teaching Assistants for this course yet. Notes added when uploading problems will appear here automatically."
+                   class="text-[14px] text-cd-muted">
+                    Belum ada pengumuman dari Asdos untuk {{ matkul.nama_tampil }}. Catatan yang diisi Asdos saat mengunggah soal akan otomatis tampil di sini.
+                </p>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Clearday Chip Tray: Filter Kategori -->
+        <div class="mb-5">
+            <div class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-[22px] sm:rounded-full bg-cd-tray backdrop-blur-md max-w-full">
+                <a href="?{% if prodi_aktif %}prodi={{ prodi_aktif }}&{% endif %}{% if tahun_aktif %}tahun={{ tahun_aktif }}&{% endif %}{% if query %}q={{ query|urlencode }}{% endif %}"
+                   data-en="All Categories"
+                   class="h-11 px-4 rounded-full text-[14px] font-medium inline-flex items-center transition duration-150
+                   {% if not kategori_aktif %}
+                       bg-cd-card text-cd-ink border border-hairline
+                   {% else %}
+                       text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
+                   {% endif %}">
+                    Semua Kategori
+                </a>
+
+                {% for kode, label in kategori_choices %}
+                <a href="?{% if prodi_aktif %}prodi={{ prodi_aktif }}&{% endif %}kategori={{ kode }}{% if tahun_aktif %}&tahun={{ tahun_aktif }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}"
+                   data-en="{% if kode == 'PRE_CLASS' %}Pre-Class Quiz{% elif kode == 'POST_CLASS' %}Post-Class Quiz{% elif kode == 'ASISTENSI' %}Lab Exercise{% elif kode == 'UTS' %}Midterm (UTS){% elif kode == 'UAS' %}Final (UAS){% else %}Others{% endif %}"
+                   class="h-11 px-4 rounded-full text-[14px] font-medium inline-flex items-center transition duration-150
+                   {% if kategori_aktif == kode %}
+                       bg-cd-tint text-cd-primary
+                   {% else %}
+                       text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
+                   {% endif %}">
+                    {{ label }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Filter Tahun & Pencarian Judul -->
+        <form method="get" class="rounded-[24px] bg-cd-tray p-2 mb-10 backdrop-blur-md">
+            {% if prodi_aktif %}
+            <input type="hidden" name="prodi" value="{{ prodi_aktif }}">
+            {% endif %}
+            {% if kategori_aktif %}
+            <input type="hidden" name="kategori" value="{{ kategori_aktif }}">
+            {% endif %}
+
+            <div class="bg-cd-card rounded-[18px] p-3 border border-hairline flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div class="sm:w-48">
+                    <label for="filter-tahun" class="sr-only">Filter Tahun</label>
+                    <select
+                        id="filter-tahun"
+                        name="tahun"
+                        onchange="this.form.submit()"
+                        class="w-full h-12 px-4 rounded-[12px] border border-hairline-strong bg-cd-card text-[15px] text-cd-ink tabular-nums focus:outline-none focus:border-cd-primary focus:ring-2 focus:ring-cd-primary/20 transition">
+                        <option value="" data-en="All Years">Semua Tahun</option>
+                        {% for thn in daftar_tahun %}
+                        <option value="{{ thn }}" data-en="Year {{ thn }}" {% if tahun_aktif == thn|stringformat:"s" %}selected{% endif %}>
+                            Tahun {{ thn }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="flex-1 flex items-center gap-2">
+                    <label for="cari-soal" class="sr-only">Cari judul soal atau topik</label>
+                    <div class="flex-1 flex items-center h-12 px-4 rounded-[12px] border border-hairline-strong focus-within:border-cd-primary focus-within:ring-2 focus-within:ring-cd-primary/20 transition">
+                        <svg aria-hidden="true" class="w-4 h-4 text-cd-muted shrink-0 mr-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input
+                            id="cari-soal"
+                            type="text"
+                            name="q"
+                            value="{{ query }}"
+                            placeholder="Cari judul soal atau topik (misal: Rekursi, UTS)..."
+                            data-en-placeholder="Search problem title or topic (e.g. Recursion, Midterm)..."
+                            class="w-full bg-transparent text-[15px] text-cd-ink placeholder:text-cd-muted focus:outline-none"
+                        >
+                    </div>
+                    <button type="submit"
+                            data-en="Search"
+                            class="h-12 px-6 rounded-full btn-inverse text-[15px] font-medium transition shrink-0">
+                        Cari
+                    </button>
+                    {% if kategori_aktif or tahun_aktif or query %}
+                    <a href="{% url 'banksoal:detail_matkul' matkul.id %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
+                       data-en="Reset"
+                       class="h-12 px-4 rounded-full bg-cd-tray hover:bg-cd-tint text-cd-ink text-[14px] font-medium inline-flex items-center transition shrink-0">
+                        Reset
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+
+        <!-- Daftar Soal Dikelompokkan per Tahun (2026 -> 2024) -->
+        {% if soal_list %}
+            {% regroup soal_list by tahun as soal_per_tahun %}
+            <div class="space-y-10">
+                {% for grup in soal_per_tahun %}
+                <section>
+                    <div class="flex items-center gap-4 mb-4">
+                        <h2 data-en="Year {{ grup.grouper }}" class="font-semibold text-[22px] tracking-[-0.025em] text-cd-ink tabular-nums">
+                            Tahun {{ grup.grouper }}
+                        </h2>
+                        <div class="h-px bg-cd-tray flex-1"></div>
+                        <span data-en="{{ grup.list|length }} Problems" class="h-7 px-3 rounded-full bg-cd-tray text-cd-muted text-[13px] font-medium tabular-nums inline-flex items-center">
+                            {{ grup.list|length }} Soal
+                        </span>
+                    </div>
+
+                    <div class="rounded-[28px] bg-cd-tray p-2 backdrop-blur-md">
+                        <div class="bg-cd-card rounded-[20px] border border-hairline divide-y divide-hairline overflow-hidden">
+                            {% for soal in grup.list %}
+                            <article class="p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 hover:bg-cd-surface/60 transition duration-150">
+                                <div class="space-y-2 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="h-6 px-2.5 rounded-full text-[13px] font-medium inline-flex items-center
+                                            {% if soal.kategori == 'UTS' or soal.kategori == 'UAS' %}
+                                                bg-cd-error-bg text-cd-error
+                                            {% elif soal.kategori == 'ASISTENSI' %}
+                                                bg-cd-tint text-cd-primary
+                                            {% elif soal.kategori == 'PRE_CLASS' or soal.kategori == 'POST_CLASS' %}
+                                                bg-cd-success-bg text-cd-success
+                                            {% else %}
+                                                bg-cd-tray text-cd-muted
+                                            {% endif %}">
+                                            {{ soal.get_kategori_display }}
+                                        </span>
+                                        <span class="text-[13px] text-cd-muted tabular-nums">
+                                            {{ soal.created_at|date:"d M Y" }}
+                                        </span>
+                                        <span class="text-[13px] text-cd-muted">
+                                            &middot;
+                                            {% if soal.uploaded_by %}
+                                                {{ soal.uploaded_by.profile.nama_lengkap|default:soal.uploaded_by.username }}
+                                            {% else %}
+                                                Asdos
+                                            {% endif %}
+                                        </span>
+                                    </div>
+
+                                    <h3 class="font-semibold text-[19px] tracking-[-0.015em] text-cd-ink leading-[1.3]">
+                                        {{ soal.judul }}
+                                    </h3>
+
+                                    {% if soal.deskripsi %}
+                                    <p class="text-[15px] text-cd-muted leading-[1.55] max-w-[65ch]">
+                                        {{ soal.deskripsi }}
+                                    </p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+                                    <a href="{{ soal.file_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="h-11 pl-5 pr-1.5 rounded-full bg-[#1257E3] hover:bg-[#0E46BD] text-white text-[14px] font-medium inline-flex items-center gap-2.5 btn-primary-glow transition duration-150 group">
+                                        <span data-en="Open Problem">Buka Soal</span>
+                                        <span aria-hidden="true" class="w-8 h-8 rounded-full bg-white text-[#1257E3] inline-flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                                        </span>
+                                    </a>
+
+                                    {% if soal.pembahasan_url %}
+                                    <a href="{{ soal.pembahasan_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       data-en="Solution"
+                                       class="h-11 px-5 rounded-full bg-cd-card hover:bg-cd-tray text-cd-ink border border-hairline-strong text-[14px] font-medium inline-flex items-center transition duration-150">
+                                        Pembahasan
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </article>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </section>
+                {% endfor %}
+            </div>
+        {% else %}
+        <div class="max-w-[560px] mx-auto rounded-[28px] bg-cd-tray p-2 backdrop-blur-md">
+            <div class="bg-cd-card rounded-[20px] p-10 border border-hairline text-center">
+                {% if kategori_aktif or tahun_aktif or query %}
+                    <p data-en="No Problems Found" class="font-semibold text-[20px] text-cd-ink">Soal Tidak Ditemukan</p>
+                    <p data-en="No problems match your selected filter or keyword."
+                       class="text-[15px] text-cd-muted mt-2">
+                        Tidak ada soal yang cocok dengan filter atau kata kunci yang dipilih.
+                    </p>
+                    <div class="mt-5">
+                        <a href="{% url 'banksoal:detail_matkul' matkul.id %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
+                           data-en="Reset All Filters"
+                           class="inline-flex items-center h-11 px-5 rounded-full btn-inverse text-[14px] font-medium transition">
+                            Reset Semua Filter
+                        </a>
+                    </div>
+                {% else %}
+                    <p data-en="No Problems Available Yet" class="font-semibold text-[20px] text-cd-ink">Belum Ada Soal Tersedia</p>
+                    <p data-en="No problems have been uploaded for this course yet."
+                       class="text-[15px] text-cd-muted mt-2">
+                        Belum ada soal yang diunggah untuk {{ matkul.nama_tampil }}.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
