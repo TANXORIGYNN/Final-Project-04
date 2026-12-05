@@ -1,0 +1,181 @@
+{% extends "banksoal/base.html" %}
+
+{% block title %}Beranda | Bank Soal Fasilkom UI{% endblock %}
+{% block is_hero_page %}true{% endblock %}
+
+{% block extra_head %}
+<style>
+    .hero-arch {
+        clip-path: ellipse(145% 100% at 50% 0%);
+    }
+    @media (min-width: 768px) {
+        .hero-arch {
+            clip-path: ellipse(128% 100% at 50% 0%);
+        }
+    }
+    @media (min-width: 1024px) {
+        .hero-arch {
+            clip-path: ellipse(116% 100% at 50% 0%);
+        }
+    }
+    .makara-hero-veil {
+        background:
+            radial-gradient(85% 95% at 88% 18%, rgba(158, 22, 50, 0.52) 0%, rgba(120, 16, 40, 0.20) 48%, rgba(8, 16, 40, 0) 78%),
+            radial-gradient(75% 85% at 12% 12%, rgba(24, 86, 214, 0.46) 0%, rgba(14, 42, 108, 0.16) 52%, rgba(8, 16, 40, 0) 80%),
+            linear-gradient(165deg, rgba(7, 14, 34, 0.82) 0%, rgba(11, 24, 58, 0.72) 50%, rgba(36, 14, 34, 0.78) 100%);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Arched Clearday Hero Panel over Live Silky Makara Fluid -->
+<section class="relative makara-hero-veil hero-arch text-white overflow-hidden pt-36 sm:pt-44 pb-28 sm:pb-36">
+    <div class="relative z-10 max-w-[820px] mx-auto px-5 sm:px-8 text-center">
+        <div class="inline-flex items-center gap-2.5 h-8 pl-1.5 pr-4 rounded-full bg-black/25 backdrop-blur-sm text-[14px] font-medium text-white mb-6">
+            <span class="w-5 h-5 rounded-full bg-white text-[#1257E3] inline-flex items-center justify-center">
+                <svg aria-hidden="true" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            </span>
+            <span data-en="Fasilkom UI Internal Archive">Arsip Internal Fasilkom UI</span>
+        </div>
+
+        <h1 class="font-semibold tracking-[-0.036em] leading-[1.07] text-[clamp(36px,4.8vw,60px)] text-white">
+            <span data-en="All Fasilkom UI Exams,">Semua Soal Fasilkom UI,</span><br class="hidden sm:inline">
+            <span data-en="Organized in One Place">Tertata dalam Satu Tempat</span>
+        </h1>
+
+        <p data-en="Pre-Class, Post-Class, Lab Exercises, Midterms, and Finals curated directly by Teaching Assistants, sorted from the latest academic year."
+           class="mt-5 text-[clamp(16px,1.25vw,18px)] leading-[1.55] text-[#EDF4FF]/85 max-w-[560px] mx-auto">
+            Kumpulan soal Pre-Class, Post-Class, Latihan Asistensi, UTS, dan UAS yang dikurasi langsung oleh Asisten Dosen, urut dari tahun terbaru.
+        </p>
+
+        <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a href="#pilih-semester"
+               class="w-full sm:w-auto h-12 pl-6 pr-2 rounded-full bg-[#0B1220] hover:bg-[#1B2740] text-white text-[15px] font-medium inline-flex items-center justify-center sm:justify-between gap-4 transition duration-150 group">
+                <span data-en="Explore Semesters">Jelajahi Semester</span>
+                <span aria-hidden="true" class="w-8 h-8 rounded-full bg-white text-[#0B1220] inline-flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                </span>
+            </a>
+
+            {% if user.is_authenticated and user.profile.is_asdos %}
+            <a href="{% url 'banksoal:dashboard_asdos' %}"
+               data-en="TA Dashboard"
+               class="w-full sm:w-auto h-12 px-6 rounded-full bg-white hover:bg-[#EEF2F8] text-[#0B1220] text-[15px] font-medium inline-flex items-center justify-center transition duration-150">
+                Dashboard Asdos
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Section: Pilih Prodi & Semester -->
+<section id="pilih-semester" class="relative scroll-mt-24 pt-16 sm:pt-20 pb-8">
+    <div class="relative max-w-[1200px] mx-auto px-5 sm:px-8">
+        <div class="max-w-[760px] mx-auto text-center mb-10">
+            <div class="inline-flex items-center gap-2.5 h-8 pl-1.5 pr-4 rounded-full bg-cd-tray text-cd-ink text-[14px] font-medium mb-4 backdrop-blur-sm">
+                <span class="w-5 h-5 rounded-full bg-cd-primary text-white inline-flex items-center justify-center">
+                    <svg aria-hidden="true" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                </span>
+                <span data-en="Program & Semester Catalog">Katalog Prodi &amp; Semester</span>
+            </div>
+
+            <h2 class="font-semibold tracking-[-0.03em] leading-[1.12] text-[clamp(28px,2.8vw,40px)] text-cd-ink">
+                <span data-en="Choose a Semester to">Pilih Semester untuk</span>
+                <span data-en="Start Studying" class="text-cd-primary whitespace-nowrap">Mulai Belajar</span>
+            </h2>
+
+            <p data-en="Filter by study program, then select a semester. Mandatory courses will appear automatically for the chosen program."
+               class="mt-3.5 text-[clamp(16px,1.2vw,18px)] text-cd-muted max-w-[580px] mx-auto leading-[1.5]">
+                Saring berdasarkan program studi lalu pilih semester. Mata kuliah wajib akan otomatis muncul sesuai prodi yang dipilih.
+            </p>
+
+            <!-- Clearday Segmented Control: Filter Prodi -->
+            <div class="mt-7 flex justify-center">
+                <div role="navigation" aria-label="Filter Program Studi" class="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-[22px] sm:rounded-full bg-cd-tray backdrop-blur-md">
+                    <a href="{% url 'banksoal:home' %}#pilih-semester"
+                       data-en="All Programs"
+                       class="h-11 px-4 rounded-full text-[14px] font-medium inline-flex items-center transition duration-150
+                       {% if not prodi_aktif %}
+                           bg-cd-card text-cd-ink border border-hairline
+                       {% else %}
+                           text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
+                       {% endif %}">
+                        Semua Prodi
+                    </a>
+                    {% for kode, label in prodi_choices %}
+                    <a href="{% url 'banksoal:home' %}?prodi={{ kode }}#pilih-semester"
+                       data-en="{% if kode == 'IK' %}Computer Science{% elif kode == 'KKI' %}Computer Science IUP{% elif kode == 'SI' %}Information Systems{% else %}Artificial Intelligence{% endif %}"
+                       class="h-11 px-4 rounded-full text-[14px] font-medium inline-flex items-center transition duration-150
+                       {% if prodi_aktif == kode %}
+                           bg-cd-tint text-cd-primary
+                       {% else %}
+                           text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
+                       {% endif %}">
+                        {{ label }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {% if daftar_semester %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for semester in daftar_semester %}
+            <a href="{% url 'banksoal:daftar_matkul' semester.id %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
+               class="group block rounded-[28px] bg-cd-tray p-2 backdrop-blur-md transition duration-200 ease-clearday active:bg-cd-tint">
+                <div class="relative overflow-hidden bg-cd-card rounded-[20px] p-7 border border-hairline group-hover:border-hairline-strong transition duration-200 h-full flex flex-col justify-between tray-wash">
+                    <div>
+                        <div class="flex items-center justify-between gap-3">
+                            <h3 {% if semester.urutan == 9 %}data-en="Elective Courses"{% endif %}
+                                class="font-semibold text-[22px] tracking-[-0.025em] text-cd-ink leading-[1.25]">
+                                {{ semester.nama }}
+                            </h3>
+                            <span data-en="{{ semester.jumlah_matkul }} Courses"
+                                  class="h-7 px-3 rounded-full bg-cd-tray text-cd-muted text-[13px] font-medium tabular-nums inline-flex items-center shrink-0">
+                                {{ semester.jumlah_matkul }} Mata Kuliah
+                            </span>
+                        </div>
+                        <p data-en="{% if prodi_aktif == 'IK' %}Faculty and Computer Science compulsory courses.{% elif prodi_aktif == 'KKI' %}Computer Science IUP compulsory courses (Semesters 1 to 5).{% elif prodi_aktif == 'SI' %}Faculty and Information Systems compulsory courses.{% elif prodi_aktif == 'AI' %}Artificial Intelligence track courses.{% else %}Browse courses and past exam archives for this semester.{% endif %}"
+                           class="text-[15px] text-cd-muted mt-2.5 leading-[1.5]">
+                            {% if prodi_aktif == 'IK' %}
+                                Mata kuliah wajib fakultas dan Ilmu Komputer.
+                            {% elif prodi_aktif == 'KKI' %}
+                                Mata kuliah wajib Ilmu Komputer KKI (Semester 1 sampai 5).
+                            {% elif prodi_aktif == 'SI' %}
+                                Mata kuliah wajib fakultas dan Sistem Informasi.
+                            {% elif prodi_aktif == 'AI' %}
+                                Mata kuliah jalur Kecerdasan Artifisial.
+                            {% else %}
+                                Akses daftar mata kuliah dan arsip soal semester ini.
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-hairline inline-flex items-center gap-1.5 text-[15px] font-medium text-cd-primary group-hover:text-cd-primary-hover">
+                        <span data-en="View Courses">Lihat Mata Kuliah</span>
+                        <svg aria-hidden="true" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% if prodi_aktif == 'KKI' %}
+        <p data-en="Semesters 6 to 8 of Computer Science IUP are completed at overseas partner universities."
+           class="mt-6 text-center text-[14px] text-cd-muted">
+            Semester 6 sampai 8 program Ilmu Komputer KKI dilanjutkan di universitas mitra luar negeri.
+        </p>
+        {% endif %}
+        {% else %}
+        <div class="max-w-[560px] mx-auto rounded-[28px] bg-cd-tray p-2 backdrop-blur-md">
+            <div class="bg-cd-card rounded-[20px] p-10 border border-hairline text-center">
+                <p data-en="No Semester Data Yet" class="font-semibold text-[20px] text-cd-ink">Belum Ada Data Semester</p>
+                <p data-en="Add semesters via Django Admin (/admin) or run python manage.py seed_kurikulum."
+                   class="text-[15px] text-cd-muted mt-2">
+                    Tambahkan data semester melalui panel Django Admin (<code class="px-1.5 py-0.5 rounded bg-cd-tray text-[13px] text-cd-ink">/admin</code>) atau jalankan <code class="px-1.5 py-0.5 rounded bg-cd-tray text-[13px] text-cd-ink">python manage.py seed_kurikulum</code>.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

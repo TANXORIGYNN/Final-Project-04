@@ -1,0 +1,160 @@
+{% extends "banksoal/base.html" %}
+
+{% block title %}{{ semester.nama }} | Bank Soal Fasilkom UI{% endblock %}
+
+{% block content %}
+<div class="relative pt-28 sm:pt-32 pb-12">
+    <div class="relative max-w-[1200px] mx-auto px-5 sm:px-8">
+        <!-- Breadcrumb -->
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[14px] text-cd-muted mb-8">
+            <a href="{% url 'banksoal:home' %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
+               data-en="Home"
+               class="hover:text-cd-ink transition font-medium inline-flex items-center min-h-[44px]">
+                Beranda
+            </a>
+            <svg aria-hidden="true" class="w-4 h-4 text-cd-outline" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            <span {% if semester.urutan == 9 %}data-en="Elective Courses"{% endif %} class="text-cd-ink font-medium">{{ semester.nama }}</span>
+        </nav>
+
+        <!-- Heading + Search Pill -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+            <div class="max-w-[600px]">
+                <div class="inline-flex items-center h-8 px-4 rounded-full bg-cd-tray text-cd-ink text-[14px] font-medium mb-4 backdrop-blur-sm">
+                    <span data-en="Course List">Daftar Mata Kuliah</span>
+                </div>
+
+                <h1 class="font-semibold tracking-[-0.03em] leading-[1.1] text-[clamp(28px,3vw,40px)] text-cd-ink">
+                    <span data-en="Courses in">Mata Kuliah</span>
+                    <span {% if semester.urutan == 9 %}data-en="Elective Track"{% endif %} class="text-cd-primary whitespace-nowrap">{{ semester.nama }}</span>
+                </h1>
+
+                <p data-en="Select a course to access Pre-Class, Post-Class, Lab Exercises, Midterm, and Final exam archives."
+                   class="mt-3 text-[16px] text-cd-muted leading-[1.55]">
+                    Pilih mata kuliah untuk mengakses arsip soal Pre-Class, Post-Class, Asistensi, UTS, dan UAS.
+                </p>
+            </div>
+
+            <!-- Clearday Search Pill -->
+            <form method="get" class="w-full lg:w-[400px] shrink-0">
+                {% if prodi_aktif %}
+                <input type="hidden" name="prodi" value="{{ prodi_aktif }}">
+                {% endif %}
+                <label for="cari-matkul" class="sr-only">Cari nama atau kode mata kuliah</label>
+                <div class="flex items-center h-[54px] pl-5 pr-1.5 rounded-full bg-cd-card border border-hairline-strong focus-within:border-cd-primary focus-within:ring-2 focus-within:ring-cd-primary/20 transition backdrop-blur-md">
+                    <svg aria-hidden="true" class="w-4 h-4 text-cd-muted shrink-0 mr-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input
+                        id="cari-matkul"
+                        type="text"
+                        name="q"
+                        value="{{ query }}"
+                        placeholder="Cari nama atau kode MK..."
+                        data-en-placeholder="Search course name or code..."
+                        class="w-full bg-transparent text-[15px] text-cd-ink placeholder:text-cd-muted focus:outline-none"
+                    >
+                    {% if query %}
+                    <a href="{% url 'banksoal:daftar_matkul' semester.id %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
+                       data-en="Reset"
+                       class="h-9 px-3 rounded-full text-[13px] font-medium text-cd-muted hover:text-cd-ink inline-flex items-center transition">
+                        Reset
+                    </a>
+                    {% endif %}
+                    <button type="submit"
+                            data-en="Search"
+                            class="h-[42px] px-5 rounded-full btn-inverse text-[14px] font-medium transition shrink-0 ml-1">
+                        Cari
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Clearday Segmented Control: Filter Prodi -->
+        <div class="mb-10">
+            <div role="navigation" aria-label="Filter Program Studi" class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-[22px] sm:rounded-full bg-cd-tray backdrop-blur-md max-w-full">
+                <a href="?{% if query %}q={{ query|urlencode }}{% endif %}"
+                   data-en="All Programs"
+                   class="h-11 px-4 rounded-full text-[14px] font-medium inline-flex items-center transition duration-150
+                   {% if not prodi_aktif %}
+                       bg-cd-card text-cd-ink border border-hairline
+                   {% else %}
+                       text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
+                   {% endif %}">
+                    Semua Prodi
+                </a>
+                {% for kode, label in prodi_choices %}
+                <a href="?prodi={{ kode }}{% if query %}&q={{ query|urlencode }}{% endif %}"
+                   data-en="{% if kode == 'IK' %}Computer Science{% elif kode == 'KKI' %}Computer Science IUP{% elif kode == 'SI' %}Information Systems{% else %}Artificial Intelligence{% endif %}"
+                   class="h-11 px-4 rounded-full text-[14px] font-medium inline-flex items-center transition duration-150
+                   {% if prodi_aktif == kode %}
+                       bg-cd-tint text-cd-primary
+                   {% else %}
+                       text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
+                   {% endif %}">
+                    {{ label }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Mata Kuliah Tray Cards -->
+        {% if matkul_list %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for matkul in matkul_list %}
+            <a href="{% url 'banksoal:detail_matkul' matkul.id %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
+               class="group block rounded-[28px] bg-cd-tray p-2 backdrop-blur-md transition duration-200 ease-clearday active:bg-cd-tint">
+                <div class="bg-cd-card rounded-[20px] p-7 border border-hairline group-hover:border-hairline-strong transition duration-200 h-full flex flex-col justify-between tray-wash">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-5">
+                            <span class="h-7 px-3 rounded-full bg-cd-tray text-cd-ink text-[13px] font-medium font-mono tabular-nums inline-flex items-center">
+                                {{ matkul.kode_mk }}
+                            </span>
+                            {% if matkul.sks %}
+                            <span data-en="{{ matkul.sks }} Credits"
+                                  class="h-7 px-3 rounded-full bg-cd-tray text-cd-muted text-[13px] font-medium tabular-nums inline-flex items-center shrink-0">
+                                {{ matkul.sks }} SKS
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <h2 {% if prodi_aktif != 'KKI' %}data-en="{{ matkul.nama_en }}"{% endif %}
+                            class="font-semibold text-[21px] tracking-[-0.02em] text-cd-ink leading-[1.28]">
+                            {{ matkul.nama_tampil }}
+                        </h2>
+                    </div>
+
+                    <div class="mt-7 pt-4 border-t border-hairline inline-flex items-center gap-1.5 text-[15px] font-medium text-cd-primary group-hover:text-cd-primary-hover">
+                        <span data-en="Open Exam Archive">Buka Arsip Soal</span>
+                        <svg aria-hidden="true" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="max-w-[560px] mx-auto rounded-[28px] bg-cd-tray p-2 backdrop-blur-md">
+            <div class="bg-cd-card rounded-[20px] p-10 border border-hairline text-center">
+                {% if query or prodi_aktif %}
+                    <p data-en="No Courses Found" class="font-semibold text-[20px] text-cd-ink">Mata Kuliah Tidak Ditemukan</p>
+                    <p data-en="No courses match the selected program filter or search keyword."
+                       class="text-[15px] text-cd-muted mt-2">
+                        Tidak ada mata kuliah yang cocok dengan filter prodi atau kata kunci yang dipilih.
+                    </p>
+                    <div class="mt-5">
+                        <a href="{% url 'banksoal:daftar_matkul' semester.id %}"
+                           data-en="Show All Courses"
+                           class="inline-flex items-center h-11 px-5 rounded-full btn-inverse text-[14px] font-medium transition">
+                            Tampilkan Semua Mata Kuliah
+                        </a>
+                    </div>
+                {% else %}
+                    <p data-en="No Courses Yet" class="font-semibold text-[20px] text-cd-ink">Belum Ada Mata Kuliah</p>
+                    <p data-en="Add courses for this semester through Django Admin (/admin)."
+                       class="text-[15px] text-cd-muted mt-2">
+                        Tambahkan mata kuliah untuk {{ semester.nama }} melalui Django Admin (<code class="px-1.5 py-0.5 rounded bg-cd-tray text-[13px] text-cd-ink">/admin</code>).
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
