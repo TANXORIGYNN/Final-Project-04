@@ -42,7 +42,7 @@ def tambah_soal(request):
             soal.uploaded_by = request.user
             soal.save()
             messages.success(request, f'Soal "{soal.judul}" berhasil ditambahkan.')
-            return redirect('dashboard_asdos')
+            return redirect('banksoal:dashboard_asdos')
     else:
         form = SoalForm()
 
@@ -61,7 +61,7 @@ def edit_soal(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, f'Soal "{soal.judul}" berhasil diperbarui.')
-            return redirect('dashboard_asdos')
+            return redirect('banksoal:dashboard_asdos')
     else:
         form = SoalForm(instance=soal)
 
@@ -79,4 +79,4 @@ def hapus_soal(request, pk):
     judul = soal.judul
     soal.delete()
     messages.success(request, f'Soal "{judul}" berhasil dihapus.')
-    return redirect('dashboard_asdos')
+    return redirect('banksoal:dashboard_asdos')
