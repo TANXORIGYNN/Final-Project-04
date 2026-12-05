@@ -9,11 +9,12 @@ KONTRAK NAMA FUNGSI (Anggota 2 & 3 wajib pakai nama + parameter ini):
     detail_matkul(request, matkul_id)      -> "matkul/<matkul_id>/"           name="detail_matkul"
         (filter kategori & sort tahun lewat query string, mis. ?kategori=UTS&sort=terbaru)
 
-  views_asdos.py (Anggota 3)  -- pakai decorator `asdos_required` dari views_auth
+  views_asdos.py (Anggota 3)  -- wajib dilindungi decorator `asdos_required`
     dashboard_asdos(request)               -> "asdos/"                        name="dashboard_asdos"
     tambah_soal(request)                   -> "asdos/soal/tambah/"            name="tambah_soal"
-    edit_soal(request, soal_id)            -> "asdos/soal/<soal_id>/edit/"    name="edit_soal"
-    hapus_soal(request, soal_id)           -> "asdos/soal/<soal_id>/hapus/"   name="hapus_soal"
+    edit_soal(request, pk)                 -> "asdos/soal/<pk>/edit/"         name="edit_soal"
+    hapus_soal(request, pk)                -> "asdos/soal/<pk>/hapus/"        name="hapus_soal"
+    (redirect/reverse wajib pakai namespace, mis. redirect("banksoal:dashboard_asdos"))
 
 Route katalog & asdos otomatis aktif begitu fungsinya dibuat, jadi tidak perlu edit file ini lagi.
 Di template, pakai namespace: {% url 'banksoal:home' %}, {% url 'banksoal:edit_soal' soal.id %}, dst.
@@ -45,6 +46,6 @@ urlpatterns += [
     # Asdos (Anggota 3)
     *_route("asdos/", views_asdos, "dashboard_asdos", "dashboard_asdos"),
     *_route("asdos/soal/tambah/", views_asdos, "tambah_soal", "tambah_soal"),
-    *_route("asdos/soal/<int:soal_id>/edit/", views_asdos, "edit_soal", "edit_soal"),
-    *_route("asdos/soal/<int:soal_id>/hapus/", views_asdos, "hapus_soal", "hapus_soal"),
+    *_route("asdos/soal/<int:pk>/edit/", views_asdos, "edit_soal", "edit_soal"),
+    *_route("asdos/soal/<int:pk>/hapus/", views_asdos, "hapus_soal", "hapus_soal"),
 ]
