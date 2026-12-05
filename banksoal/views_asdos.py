@@ -3,6 +3,7 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -24,12 +25,35 @@ def asdos_required(view_func):
 
 @asdos_required
 def dashboard_asdos(request):
-    daftar_soal = (
-        Soal.objects.select_related('mata_kuliah', 'mata_kuliah__semester', 'uploaded_by')
-        .all()
-    )
+    tab = request.GET.get('tab', 'semua')
+    if tab not in ('semua', 'saya'):
+        tab = 'semua'
+
+    pembahasan = request.GET.get('pembahasan', 'semua')
+    if pembahasan not in ('semua', 'ada', 'belum'):
+        pembahasan = 'semua'
+
+    daftar_soal = Soal.objects.select_related(
+        'mata_kuliah', 'mata_kuliah__semester', 'uploaded_by'
+    ).all()
+
+    if tab == 'saya':
+        daftar_soal = daftar_soal.filter(uploaded_by=request.user)
+
+    if pembahasan == 'ada':
+        daftar_soal = daftar_soal.filter(pembahasan_url__isnull=False).exclude(pembahasan_url='')
+    elif pembahasan == 'belum':
+        daftar_soal = daftar_soal.filter(Q(pembahasan_url__isnull=True) | Q(pembahasan_url=''))
+
+    total_semua = Soal.objects.count()
+    total_saya = Soal.objects.filter(uploaded_by=request.user).count()
+
     return render(request, 'banksoal/dashboard_asdos.html', {
         'daftar_soal': daftar_soal,
+        'active_tab': tab,
+        'active_pembahasan': pembahasan,
+        'total_semua': total_semua,
+        'total_saya': total_saya,
     })
 
 
@@ -42,7 +66,7 @@ def tambah_soal(request):
             soal.uploaded_by = request.user
             soal.save()
             messages.success(request, f'Soal "{soal.judul}" berhasil ditambahkan.')
-            return redirect('banksoal:dashboard_asdos')
+            return redirect('dashboard_asdos')
     else:
         form = SoalForm()
 
@@ -61,7 +85,7 @@ def edit_soal(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, f'Soal "{soal.judul}" berhasil diperbarui.')
-            return redirect('banksoal:dashboard_asdos')
+            return redirect('dashboard_asdos')
     else:
         form = SoalForm(instance=soal)
 
@@ -79,4 +103,4 @@ def hapus_soal(request, pk):
     judul = soal.judul
     soal.delete()
     messages.success(request, f'Soal "{judul}" berhasil dihapus.')
-    return redirect('banksoal:dashboard_asdos')
+    return redirect('dashboard_asdos')
