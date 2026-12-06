@@ -42,7 +42,19 @@ def _cek_sso_simulasi(username, password):
     return {"npm": akun["npm"], "nama": akun["nama"]}
 
 
-def _sinkronkan_user(username, npm, nama_lengkap):
+def _default_kode_asdos(nama_lengkap, username):
+    """Fallback inisial 3 huruf jika kode_asdos belum diisi."""
+    parts = [p for p in (nama_lengkap or "").split() if p]
+    if len(parts) >= 2:
+        raw = (parts[0][:2] + parts[1][:1]).upper()
+    elif parts:
+        raw = parts[0][:3].upper()
+    else:
+        raw = (username or "ASD")[:3].upper()
+    return raw
+
+
+def _sinkronkan_user(username, npm, nama_lengkap, kode_asdos=""):
     """Buat/ambil User + UserProfile untuk akun SSO ini, role ditentukan dari WhitelistAsdos."""
     profile = UserProfile.objects.select_related("user").filter(npm=npm).first()
     if profile is not None:
@@ -58,15 +70,33 @@ def _sinkronkan_user(username, npm, nama_lengkap):
             user.save(update_fields=["password"])
 
     role = "ASDOS" if WhitelistAsdos.objects.filter(npm=npm).exists() else "MAHASISWA"
+    kode_bersih = (kode_asdos or "").strip().upper()[:15]
+    if not kode_bersih:
+        existing_kode = profile.kode_asdos if profile else ""
+        kode_bersih = existing_kode or (_default_kode_asdos(nama_lengkap, username) if role == "ASDOS" else "")
+
     UserProfile.objects.update_or_create(
         user=user,
-        defaults={"npm": npm, "nama_lengkap": nama_lengkap, "role": role},
+        defaults={
+            "npm": npm,
+            "nama_lengkap": nama_lengkap,
+            "kode_asdos": kode_bersih,
+            "role": role,
+        },
     )
     return user
 
 
 # Nama route (lihat urls.py) yang hanya boleh dibuka Asdos.
-HALAMAN_KHUSUS_ASDOS = {"dashboard_asdos", "tambah_soal", "edit_soal", "hapus_soal"}
+HALAMAN_KHUSUS_ASDOS = {
+    "dashboard_asdos",
+    "tambah_soal",
+    "edit_soal",
+    "hapus_soal",
+    "tambah_pengumuman",
+    "edit_pengumuman",
+    "hapus_pengumuman",
+}
 
 
 def _boleh_dibuka(user, next_url):
@@ -100,19 +130,23 @@ def login_view(request):
     if request.user.is_authenticated:
         return _redirect_aman(request, next_url)
 
-    context = {"next": next_url, "username": ""}
+    context = {"next": next_url, "username": "", "kode_asdos": ""}
 
     if request.method == "POST":
         username = request.POST.get("username", "").strip().lower()
         password = request.POST.get("password", "")
+        kode_asdos = request.POST.get("kode_asdos", "").strip().upper()[:15]
         context["username"] = username
+        context["kode_asdos"] = kode_asdos
 
         atribut = _cek_sso_simulasi(username, password)
         if atribut is None:
             messages.error(request, "Username atau password SSO salah.")
         else:
-            user = _sinkronkan_user(username, atribut["npm"], atribut["nama"])
+            user = _sinkronkan_user(username, atribut["npm"], atribut["nama"], kode_asdos=kode_asdos)
             login(request, user)
+            if request.POST.get("remember") != "on":
+                request.session.set_expiry(0)
             messages.success(request, f"Selamat datang, {atribut['nama']}!")
             return _redirect_aman(request, next_url)
 

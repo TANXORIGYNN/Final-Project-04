@@ -67,38 +67,85 @@
             </form>
         </div>
 
-        <!-- Clearday Segmented Control: Filter Prodi -->
+        {% if not prodi_aktif %}
+        <!-- Clearday Segmented Control: Filter Prodi (hanya jika dibuka dari Beranda) -->
         <div class="mb-10">
             <div role="navigation" aria-label="Filter Program Studi" class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-[22px] sm:rounded-full bg-cd-tray backdrop-blur-md max-w-full">
                 <a href="?{% if query %}q={{ query|urlencode }}{% endif %}"
                    data-en="All Programs"
-                   class="h-11 px-4 rounded-full text-[14px] font-medium inline-flex items-center transition duration-150
-                   {% if not prodi_aktif %}
-                       bg-cd-card text-cd-ink border border-hairline
-                   {% else %}
-                       text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
-                   {% endif %}">
+                   class="h-11 px-4 rounded-full text-[14px] font-medium inline-flex items-center transition duration-150 bg-cd-card text-cd-ink border border-hairline">
                     Semua Prodi
                 </a>
                 {% for kode, label in prodi_choices %}
                 <a href="?prodi={{ kode }}{% if query %}&q={{ query|urlencode }}{% endif %}"
                    data-en="{% if kode == 'IK' %}Computer Science{% elif kode == 'KKI' %}Computer Science IUP{% elif kode == 'SI' %}Information Systems{% else %}Artificial Intelligence{% endif %}"
-                   class="h-11 px-4 rounded-full text-[14px] font-medium inline-flex items-center transition duration-150
-                   {% if prodi_aktif == kode %}
-                       bg-cd-tint text-cd-primary
-                   {% else %}
-                       text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
-                   {% endif %}">
+                   class="h-11 px-4 rounded-full text-[14px] font-medium inline-flex items-center transition duration-150 text-cd-muted hover:text-cd-ink hover:bg-cd-card/60">
                     {{ label }}
                 </a>
                 {% endfor %}
             </div>
         </div>
+        {% endif %}
+
+        {% if semester.urutan == 8 %}
+        <!-- Banner Status Tidak Tersedia untuk Semester 8 -->
+        <div class="rounded-[24px] bg-cd-tray p-2 mb-8 backdrop-blur-md">
+            <div class="bg-cd-card rounded-[18px] px-5 py-4 border border-hairline flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-full bg-cd-tray text-cd-muted inline-flex items-center justify-center shrink-0">
+                        <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+                    </span>
+                    <p data-en="Semester 8 courses (Final Project) do not have Teaching Assistants, so exam archives are currently unavailable."
+                       class="text-[14.5px] text-cd-muted leading-[1.5]">
+                        Seluruh mata kuliah Semester 8 (Tugas Akhir) tidak memiliki Asisten Dosen, sehingga arsip soal berstatus tidak tersedia.
+                    </p>
+                </div>
+                <span data-en="Status: Unavailable"
+                      class="h-7 px-3 rounded-full bg-cd-tray text-cd-muted border border-hairline text-[12.5px] font-medium inline-flex items-center shrink-0">
+                    Status: Tidak Tersedia
+                </span>
+            </div>
+        </div>
+        {% endif %}
 
         <!-- Mata Kuliah Tray Cards -->
         {% if matkul_list %}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {% for matkul in matkul_list %}
+            {% if semester.urutan == 8 or matkul.kode_mk == 'CSGE604097' %}
+            <div aria-disabled="true"
+                 class="block rounded-[28px] bg-cd-tray/70 p-2 backdrop-blur-md opacity-70 cursor-not-allowed select-none">
+                <div class="bg-cd-card rounded-[20px] p-7 border border-hairline h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-5">
+                            <span class="h-7 px-3 rounded-full bg-cd-tray text-cd-muted text-[13px] font-medium font-mono tabular-nums inline-flex items-center">
+                                {{ matkul.kode_mk }}
+                            </span>
+                            <span data-en="Unavailable"
+                                  class="h-7 px-3 rounded-full bg-cd-tray text-cd-muted border border-hairline text-[12.5px] font-medium inline-flex items-center shrink-0">
+                                Tidak Tersedia
+                            </span>
+                        </div>
+
+                        <h2 {% if prodi_aktif != 'KKI' %}data-en="{{ matkul.nama_en }}"{% endif %}
+                            class="font-semibold text-[21px] tracking-[-0.02em] text-cd-muted leading-[1.28]">
+                            {{ matkul.nama_tampil }}
+                        </h2>
+                        {% if matkul.sks %}
+                        <p data-en="{{ matkul.sks }} Credits"
+                           class="mt-2 text-[13.5px] text-cd-muted">
+                            {{ matkul.sks }} SKS
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-7 pt-4 border-t border-hairline inline-flex items-center gap-2 text-[14.5px] font-medium text-cd-muted">
+                        <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+                        <span data-en="Archive Unavailable">Arsip Tidak Tersedia</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
             <a href="{% url 'banksoal:detail_matkul' matkul.id %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
                class="group block rounded-[28px] bg-cd-tray p-2 backdrop-blur-md transition duration-200 ease-clearday active:bg-cd-tint">
                 <div class="bg-cd-card rounded-[20px] p-7 border border-hairline group-hover:border-hairline-strong transition duration-200 h-full flex flex-col justify-between tray-wash">
@@ -127,6 +174,7 @@
                     </div>
                 </div>
             </a>
+            {% endif %}
             {% endfor %}
         </div>
         {% else %}

@@ -201,6 +201,16 @@
             box-shadow: 0 14px 36px -18px rgba(18, 52, 120, 0.22), inset 0 1px 0 var(--cd-header-inset);
             color: var(--cd-ink);
         }
+        .header-nav-link.is-active {
+            background-color: rgba(255, 255, 255, 0.22);
+            color: #FFFFFF !important;
+            font-weight: 600;
+        }
+        #site-header.is-floating .header-nav-link.is-active {
+            background-color: var(--cd-tint);
+            color: var(--cd-primary) !important;
+            font-weight: 600;
+        }
         /* Sun / Moon Pill Theme Switch */
         .theme-switch {
             background-color: #F4F7FB;
@@ -271,6 +281,11 @@
             background-clip: text;
             color: transparent;
         }
+        html.dark select option,
+        html.dark select optgroup {
+            background-color: #0F1728;
+            color: #F5F7FC;
+        }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
@@ -298,40 +313,48 @@
             </a>
 
             <!-- Center Nav Pill -->
+            {% with nav_url=request.resolver_match.url_name|default:'' nav_prodi=request.GET.prodi|default:''|upper %}
             <nav aria-label="Navigasi utama" class="hidden xl:flex items-center gap-0.5 p-1 rounded-full header-nav-group shrink-0">
                 <a href="{% url 'banksoal:home' %}"
                    data-en="Home"
-                   class="h-9 px-2.5 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray">
+                   {% if nav_url == 'home' or nav_url == 'daftar_matkul' or nav_url == 'detail_matkul' %}{% if not nav_prodi %}aria-current="page"{% endif %}{% endif %}
+                   class="h-9 px-3 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray {% if nav_url == 'home' or nav_url == 'daftar_matkul' or nav_url == 'detail_matkul' %}{% if not nav_prodi %}is-active{% endif %}{% endif %}">
                     Beranda
                 </a>
                 <a href="{% url 'banksoal:home' %}?prodi=IK#pilih-semester"
                    data-en="Computer Science"
-                   class="h-9 px-2.5 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray">
+                   {% if nav_prodi == 'IK' %}aria-current="page"{% endif %}
+                   class="h-9 px-3 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray {% if nav_prodi == 'IK' %}is-active{% endif %}">
                     Ilmu Komputer
                 </a>
                 <a href="{% url 'banksoal:home' %}?prodi=KKI#pilih-semester"
                    data-en="Computer Science IUP"
-                   class="h-9 px-2.5 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray">
+                   {% if nav_prodi == 'KKI' %}aria-current="page"{% endif %}
+                   class="h-9 px-3 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray {% if nav_prodi == 'KKI' %}is-active{% endif %}">
                     Ilmu Komputer KKI
                 </a>
                 <a href="{% url 'banksoal:home' %}?prodi=SI#pilih-semester"
                    data-en="Information Systems"
-                   class="h-9 px-2.5 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray">
+                   {% if nav_prodi == 'SI' %}aria-current="page"{% endif %}
+                   class="h-9 px-3 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray {% if nav_prodi == 'SI' %}is-active{% endif %}">
                     Sistem Informasi
                 </a>
                 <a href="{% url 'banksoal:home' %}?prodi=AI#pilih-semester"
                    data-en="Artificial Intelligence"
-                   class="h-9 px-2.5 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray">
+                   {% if nav_prodi == 'AI' %}aria-current="page"{% endif %}
+                   class="h-9 px-3 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray {% if nav_prodi == 'AI' %}is-active{% endif %}">
                     Kecerdasan Artifisial
                 </a>
                 {% if user.is_authenticated and user.profile.is_asdos %}
                 <a href="{% url 'banksoal:dashboard_asdos' %}"
                    data-en="TA Dashboard"
-                   class="h-9 px-2.5 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray">
+                   {% if nav_url == 'dashboard_asdos' or nav_url == 'tambah_soal' or nav_url == 'edit_soal' or nav_url == 'tambah_pengumuman' or nav_url == 'edit_pengumuman' %}aria-current="page"{% endif %}
+                   class="h-9 px-3 rounded-full text-[13px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 header-nav-link hover:bg-cd-tray {% if nav_url == 'dashboard_asdos' or nav_url == 'tambah_soal' or nav_url == 'edit_soal' or nav_url == 'tambah_pengumuman' or nav_url == 'edit_pengumuman' %}is-active{% endif %}">
                     Dashboard Asdos
                 </a>
                 {% endif %}
             </nav>
+            {% endwith %}
 
             <!-- Right Controls -->
             <div class="flex items-center gap-2 shrink-0">
@@ -399,10 +422,12 @@
     <div class="relative z-30 max-w-[1200px] mx-auto w-full px-5 sm:px-8 pt-24 space-y-2.5">
         {% for message in messages %}
         <div role="status" class="px-4 py-3 rounded-[14px] text-[14px] font-medium border flex items-center gap-2.5 backdrop-blur-md
-            {% if message.tags == 'error' %}
+            {% if 'error' in message.tags %}
                 bg-cd-error-bg text-cd-error border-cd-error/25
-            {% elif message.tags == 'success' %}
+            {% elif 'success' in message.tags %}
                 bg-cd-success-bg text-cd-success border-cd-success/25
+            {% elif 'warning' in message.tags %}
+                bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30
             {% else %}
                 bg-cd-tint text-cd-primary border-cd-primary/25
             {% endif %}">
@@ -432,19 +457,7 @@
                     </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-3 text-[14px]">
-                    <button id="sound-toggle"
-                            type="button"
-                            aria-pressed="true"
-                            class="h-10 px-3.5 rounded-full bg-cd-tray hover:bg-cd-tint text-[13px] font-medium text-cd-ink transition">
-                        Sound On
-                    </button>
-                    <button id="fluid-motion-toggle"
-                            type="button"
-                            aria-pressed="false"
-                            class="h-10 px-3.5 rounded-full bg-cd-tray hover:bg-cd-tint text-[13px] font-medium text-cd-ink transition">
-                        Pause Fluid
-                    </button>
+                <div class="flex flex-wrap items-center gap-4 text-[14px]">
                     <a href="{% url 'banksoal:home' %}" data-en="Home" class="min-h-[44px] inline-flex items-center text-cd-muted hover:text-cd-ink font-medium transition">
                         Beranda
                     </a>

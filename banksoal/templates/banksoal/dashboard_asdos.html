@@ -1,245 +1,352 @@
-{% extends 'banksoal/base.html' %}
+{% extends "banksoal/base.html" %}
 
-{% block title %}Dashboard Asdos - Bank Soal Fasilkom UI{% endblock %}
+{% block title %}Dashboard Asdos | Bank Soal Fasilkom UI{% endblock %}
 
 {% block content %}
-<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-  <!-- Header -->
-  <div class="mb-6 flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
-    <div>
-      <div class="flex items-center gap-2.5">
-        <h1 class="text-2xl font-bold tracking-tight text-gray-900">Dashboard Asdos</h1>
-        <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
-          {{ daftar_soal|length }} ditampilkan
-        </span>
-      </div>
-      <p class="mt-1 text-sm text-gray-600">
-        Kelola daftar soal, tautan PDF, dan pembahasan untuk mahasiswa.
-      </p>
-    </div>
+<div class="relative pt-28 sm:pt-32 pb-12">
+    <div class="relative max-w-[1200px] mx-auto px-5 sm:px-8">
+        <!-- Breadcrumb -->
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[14px] text-cd-muted mb-8">
+            <a href="{% url 'banksoal:home' %}"
+               data-en="Home"
+               class="hover:text-cd-ink transition font-medium inline-flex items-center min-h-[44px]">
+                Beranda
+            </a>
+            <svg aria-hidden="true" class="w-4 h-4 text-cd-outline" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            <span data-en="TA Dashboard" class="text-cd-ink font-medium">Dashboard Asdos</span>
+        </nav>
 
-    <a href="{% url 'banksoal:tambah_soal' %}"
-       class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-      </svg>
-      Tambah Soal
-    </a>
-  </div>
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-9">
+            <div>
+                <div class="flex flex-wrap items-center gap-2 mb-4">
+                    <span data-en="Teaching Assistant Portal"
+                          class="h-7 px-3 rounded-full bg-cd-tray text-cd-ink text-[13px] font-medium inline-flex items-center backdrop-blur-sm">
+                        Portal Asisten Dosen
+                    </span>
+                </div>
+                <h1 data-en="TA Dashboard" class="font-semibold tracking-[-0.03em] leading-[1.1] text-[clamp(28px,3vw,40px)] text-cd-ink">
+                    Dashboard Asdos
+                </h1>
+                <p data-en="Manage exam archives, PDF links, solutions, and course announcements for students."
+                   class="mt-2.5 text-[16px] text-cd-muted leading-[1.55] max-w-[600px]">
+                    Kelola daftar soal, tautan PDF, pembahasan, dan catatan pengumuman untuk mahasiswa.
+                </p>
+            </div>
 
-  <!-- Flash Messages -->
-  {% if messages %}
-    <div class="mb-6 space-y-2">
-      {% for message in messages %}
-        <div class="flex items-center gap-2.5 rounded-lg border px-4 py-3 text-sm
-          {% if 'error' in message.tags %}
-            border-red-200 bg-red-50 text-red-800
-          {% elif 'warning' in message.tags %}
-            border-amber-200 bg-amber-50 text-amber-800
-          {% else %}
-            border-emerald-200 bg-emerald-50 text-emerald-800
-          {% endif %}">
-          <span>{{ message }}</span>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+                <a href="{% url 'banksoal:tambah_pengumuman' %}"
+                   class="h-12 pl-5 pr-2 rounded-full bg-cd-tray hover:bg-cd-tint border border-hairline-strong text-cd-ink text-[15px] font-medium inline-flex items-center justify-center gap-3 transition duration-150 shrink-0 group">
+                    <span data-en="Add Announcement">Add Announcement</span>
+                    <span aria-hidden="true" class="w-8 h-8 rounded-full bg-cd-card text-cd-primary inline-flex items-center justify-center border border-hairline transition-transform duration-150 group-hover:translate-x-0.5">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                    </span>
+                </a>
+                <a href="{% url 'banksoal:tambah_soal' %}"
+                   class="h-12 pl-6 pr-2 rounded-full bg-[#1257E3] hover:bg-[#0E46BD] text-white text-[15px] font-medium inline-flex items-center justify-center sm:justify-between gap-3 btn-primary-glow transition duration-150 shrink-0 group">
+                    <span data-en="Add Problem">Tambah Soal</span>
+                    <span aria-hidden="true" class="w-8 h-8 rounded-full bg-white text-[#1257E3] inline-flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                    </span>
+                </a>
+            </div>
         </div>
-      {% endfor %}
-    </div>
-  {% endif %}
 
-  <!-- Tab Soal Saya & Filter Pembahasan -->
-  <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <!-- Tabs -->
-    <div class="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-1">
-      <a href="?tab=semua&pembahasan={{ active_pembahasan }}"
-         class="inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition
-           {% if active_tab == 'semua' %}
-             bg-white text-gray-900 shadow-sm
-           {% else %}
-             text-gray-600 hover:text-gray-900
-           {% endif %}">
-        <span>Semua Soal</span>
-        <span class="rounded-full px-2 py-0.5 text-xs
-          {% if active_tab == 'semua' %}bg-blue-50 text-blue-700{% else %}bg-gray-200/70 text-gray-600{% endif %}">
-          {{ total_semua }}
-        </span>
-      </a>
-      <a href="?tab=saya&pembahasan={{ active_pembahasan }}"
-         class="inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition
-           {% if active_tab == 'saya' %}
-             bg-white text-gray-900 shadow-sm
-           {% else %}
-             text-gray-600 hover:text-gray-900
-           {% endif %}">
-        <span>Soal Saya</span>
-        <span class="rounded-full px-2 py-0.5 text-xs
-          {% if active_tab == 'saya' %}bg-blue-50 text-blue-700{% else %}bg-gray-200/70 text-gray-600{% endif %}">
-          {{ total_saya }}
-        </span>
-      </a>
-    </div>
+        <!-- Tab Soal Saya, Announcement Saya & Filter Pembahasan -->
+        <div class="mb-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Clearday Segmented Tabs -->
+            <div class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-[22px] sm:rounded-full bg-cd-tray backdrop-blur-md self-start">
+                <a href="?tab=semua&pembahasan={{ active_pembahasan }}"
+                   class="h-10 px-4 rounded-full text-[14px] font-medium inline-flex items-center gap-2 transition
+                     {% if active_tab == 'semua' %}
+                       bg-cd-card text-cd-ink border border-hairline
+                     {% else %}
+                       text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
+                     {% endif %}">
+                    <span data-en="All Problems">Semua Soal</span>
+                    <span class="h-5 px-2 rounded-full text-[12px] tabular-nums inline-flex items-center
+                      {% if active_tab == 'semua' %}bg-cd-tint text-cd-primary{% else %}bg-cd-card/60 text-cd-muted{% endif %}">
+                        {{ total_semua }}
+                    </span>
+                </a>
+                <a href="?tab=saya&pembahasan={{ active_pembahasan }}"
+                   class="h-10 px-4 rounded-full text-[14px] font-medium inline-flex items-center gap-2 transition
+                     {% if active_tab == 'saya' %}
+                       bg-cd-card text-cd-ink border border-hairline
+                     {% else %}
+                       text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
+                     {% endif %}">
+                    <span data-en="My Uploads">Soal Saya</span>
+                    <span class="h-5 px-2 rounded-full text-[12px] tabular-nums inline-flex items-center
+                      {% if active_tab == 'saya' %}bg-cd-tint text-cd-primary{% else %}bg-cd-card/60 text-cd-muted{% endif %}">
+                        {{ total_saya }}
+                    </span>
+                </a>
+                <a href="?tab=announcement"
+                   class="h-10 px-4 rounded-full text-[14px] font-medium inline-flex items-center gap-2 transition
+                     {% if active_tab == 'announcement' %}
+                       bg-cd-card text-cd-ink border border-hairline
+                     {% else %}
+                       text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
+                     {% endif %}">
+                    <span data-en="My Announcements">Announcement Saya</span>
+                    <span class="h-5 px-2 rounded-full text-[12px] tabular-nums inline-flex items-center
+                      {% if active_tab == 'announcement' %}bg-cd-tint text-cd-primary{% else %}bg-cd-card/60 text-cd-muted{% endif %}">
+                        {{ total_pengumuman_saya }}
+                    </span>
+                </a>
+            </div>
 
-    <!-- Filter Pembahasan -->
-    <div class="flex flex-wrap items-center gap-1.5">
-      <span class="mr-1 text-xs font-medium text-gray-500">Pembahasan:</span>
-      <a href="?tab={{ active_tab }}&pembahasan=semua"
-         class="rounded-full px-3 py-1 text-xs font-medium transition
-           {% if active_pembahasan == 'semua' %}
-             bg-gray-900 text-white
-           {% else %}
-             border border-gray-200 bg-white text-gray-600 hover:bg-gray-50
-           {% endif %}">
-        Semua
-      </a>
-      <a href="?tab={{ active_tab }}&pembahasan=ada"
-         class="rounded-full px-3 py-1 text-xs font-medium transition
-           {% if active_pembahasan == 'ada' %}
-             bg-emerald-600 text-white
-           {% else %}
-             border border-gray-200 bg-white text-gray-600 hover:bg-gray-50
-           {% endif %}">
-        Sudah Ada
-      </a>
-      <a href="?tab={{ active_tab }}&pembahasan=belum"
-         class="rounded-full px-3 py-1 text-xs font-medium transition
-           {% if active_pembahasan == 'belum' %}
-             bg-amber-600 text-white
-           {% else %}
-             border border-gray-200 bg-white text-gray-600 hover:bg-gray-50
-           {% endif %}">
-        Belum Ada
-      </a>
-    </div>
-  </div>
+            <!-- Filter Pembahasan (khusus tab soal) -->
+            {% if active_tab != 'announcement' %}
+            <div class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-[22px] sm:rounded-full bg-cd-tray backdrop-blur-md self-start">
+                <span data-en="Solution:" class="px-2.5 text-[13px] font-medium text-cd-muted">Pembahasan:</span>
+                <a href="?tab={{ active_tab }}&pembahasan=semua"
+                   data-en="All"
+                   class="h-9 px-3.5 rounded-full text-[13px] font-medium inline-flex items-center transition
+                     {% if active_pembahasan == 'semua' %}
+                       bg-cd-card text-cd-ink border border-hairline
+                     {% else %}
+                       text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
+                     {% endif %}">
+                    Semua
+                </a>
+                <a href="?tab={{ active_tab }}&pembahasan=ada"
+                   data-en="Available"
+                   class="h-9 px-3.5 rounded-full text-[13px] font-medium inline-flex items-center transition
+                     {% if active_pembahasan == 'ada' %}
+                       bg-cd-success-bg text-cd-success
+                     {% else %}
+                       text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
+                     {% endif %}">
+                    Sudah Ada
+                </a>
+                <a href="?tab={{ active_tab }}&pembahasan=belum"
+                   data-en="Missing"
+                   class="h-9 px-3.5 rounded-full text-[13px] font-medium inline-flex items-center transition
+                     {% if active_pembahasan == 'belum' %}
+                       bg-cd-error-bg text-cd-error
+                     {% else %}
+                       text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
+                     {% endif %}">
+                    Belum Ada
+                </a>
+            </div>
+            {% endif %}
+        </div>
 
-  <!-- Tabel Daftar Soal -->
-  {% if daftar_soal %}
-    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200 text-left text-sm">
-          <thead class="bg-gray-50 text-xs font-semibold uppercase tracking-wider text-gray-500">
-            <tr>
-              <th scope="col" class="px-5 py-3.5">Soal</th>
-              <th scope="col" class="px-4 py-3.5">Mata Kuliah</th>
-              <th scope="col" class="px-4 py-3.5">Kategori</th>
-              <th scope="col" class="px-4 py-3.5 text-center">Tahun</th>
-              <th scope="col" class="px-4 py-3.5">Tautan</th>
-              <th scope="col" class="px-5 py-3.5 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-100 bg-white">
-            {% for soal in daftar_soal %}
-              <tr class="transition hover:bg-gray-50/80">
-                <!-- Judul & Deskripsi -->
-                <td class="max-w-xs px-5 py-4 align-top">
-                  <div class="font-semibold text-gray-900">{{ soal.judul }}</div>
-                  {% if soal.deskripsi %}
-                    <p class="mt-1 line-clamp-2 text-xs text-gray-500">{{ soal.deskripsi }}</p>
-                  {% endif %}
-                  <div class="mt-1.5 text-[11px] text-gray-400">
-                    Diperbarui {{ soal.updated_at|date:"d M Y" }}
-                    {% if soal.uploaded_by %}
-                      &middot; {{ soal.uploaded_by.get_full_name|default:soal.uploaded_by.username }}
-                    {% endif %}
-                  </div>
-                </td>
+        {% if active_tab == 'announcement' %}
+            {% if pengumuman_saya %}
+            <div class="rounded-[28px] bg-cd-tray p-2 backdrop-blur-md">
+                <div class="bg-cd-card rounded-[20px] border border-hairline divide-y divide-hairline overflow-hidden">
+                    {% for item in pengumuman_saya %}
+                    <div class="p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4 hover:bg-cd-tray/30 transition">
+                        <div class="space-y-1.5 flex-1">
+                            <div class="flex flex-wrap items-center gap-2 text-[13px]">
+                                <span class="h-6 px-2.5 rounded-full bg-cd-tint text-cd-primary font-mono text-[12px] font-medium inline-flex items-center">{{ item.mata_kuliah.kode_mk }}</span>
+                                <span class="font-semibold text-cd-ink">{{ item.mata_kuliah.nama_mk }}</span>
+                                <span class="text-cd-muted">&middot; {{ item.mata_kuliah.nama_tim_asdos }} &middot; <span class="font-mono font-semibold text-cd-ink">[{{ item.kode_asdos }}]</span></span>
+                                <span class="text-cd-muted tabular-nums">&middot; {{ item.created_at|date:"d M Y, H.i" }}</span>
+                                {% if item.edited_at %}
+                                <span class="text-cd-muted/85 italic tabular-nums">&middot; Edited {{ item.edited_at|date:"d M Y, H.i" }}</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-[15px] text-cd-ink/90 leading-[1.55] whitespace-pre-line">{{ item.deskripsi }}</p>
+                        </div>
+                        <div class="inline-flex items-center gap-2 shrink-0">
+                            <a href="{% url 'banksoal:edit_pengumuman' item.pk %}"
+                               class="inline-flex items-center h-9 px-3.5 rounded-full border border-hairline-strong bg-cd-card text-[13px] font-medium text-cd-ink transition hover:bg-cd-tray">
+                                Edit
+                            </a>
+                            <form method="post"
+                                  action="{% url 'banksoal:hapus_pengumuman' item.pk %}"
+                                  onsubmit="return confirm('Yakin ingin menghapus pengumuman ini?');">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        data-en="Delete"
+                                        class="inline-flex items-center h-9 px-3.5 rounded-full bg-cd-error-bg text-[13px] font-medium text-cd-error transition hover:opacity-85">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="max-w-[560px] mx-auto rounded-[28px] bg-cd-tray p-2 backdrop-blur-md">
+                <div class="bg-cd-card rounded-[20px] p-10 border border-hairline text-center">
+                    <p data-en="No Announcements Yet" class="font-semibold text-[20px] text-cd-ink">Belum ada announcement</p>
+                    <p data-en="Announcements you create will appear here so you can edit or delete them anytime." class="mt-2 text-[15px] text-cd-muted">
+                        Pengumuman yang kamu buat akan tampil di sini agar mudah diedit atau dihapus kapan saja.
+                    </p>
+                    <div class="mt-6">
+                        <a href="{% url 'banksoal:tambah_pengumuman' %}"
+                           data-en="+ Add Announcement"
+                           class="h-11 px-6 rounded-full bg-[#1257E3] hover:bg-[#0E46BD] text-white text-[14px] font-medium inline-flex items-center transition">
+                            + Add Announcement
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        {% else %}
+        <!-- Tabel Daftar Soal (Clearday Tray Card) -->
+        {% if daftar_soal %}
+        <div class="rounded-[28px] bg-cd-tray p-2 backdrop-blur-md">
+            <div class="bg-cd-card rounded-[20px] border border-hairline overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-hairline text-left text-[14px]">
+                        <thead class="bg-cd-tray/60 text-[12px] font-semibold uppercase tracking-wider text-cd-muted">
+                            <tr>
+                                <th scope="col" data-en="Problem" class="px-5 py-3.5">Soal</th>
+                                <th scope="col" data-en="Course" class="px-4 py-3.5">Mata Kuliah</th>
+                                <th scope="col" data-en="Category" class="px-4 py-3.5">Kategori</th>
+                                <th scope="col" data-en="Year" class="px-4 py-3.5 text-center">Tahun</th>
+                                <th scope="col" data-en="Links" class="px-4 py-3.5">Tautan</th>
+                                <th scope="col" data-en="Actions" class="px-5 py-3.5 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-hairline">
+                            {% for soal in daftar_soal %}
+                            <tr class="transition hover:bg-cd-tray/35">
+                                <!-- Judul & Deskripsi -->
+                                <td class="max-w-xs px-5 py-4 align-top">
+                                    <div class="font-semibold text-cd-ink leading-[1.35]">{{ soal.judul }}</div>
+                                    {% if soal.deskripsi %}
+                                    <p class="mt-1 line-clamp-2 text-[13px] text-cd-muted leading-[1.45]">{{ soal.deskripsi }}</p>
+                                    {% endif %}
+                                    <div class="mt-1.5 text-[12px] text-cd-muted/80 tabular-nums">
+                                        <span data-en="Updated">Diperbarui</span> {{ soal.updated_at|date:"d M Y" }}
+                                        &middot; {{ soal.mata_kuliah.nama_tim_asdos }} &middot;
+                                        {% if soal.kode_asdos %}
+                                            <span class="font-mono font-semibold text-cd-ink">[{{ soal.kode_asdos }}]</span>
+                                        {% elif soal.uploaded_by %}
+                                            <span class="font-mono font-semibold text-cd-ink">[{{ soal.uploaded_by.username|upper }}]</span>
+                                        {% else %}
+                                            <span class="font-mono font-semibold text-cd-ink">[ASDOS]</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
 
-                <!-- Mata Kuliah & Semester -->
-                <td class="px-4 py-4 align-top">
-                  <span class="inline-block rounded bg-gray-100 px-2 py-0.5 font-mono text-xs font-medium text-gray-700">
-                    {{ soal.mata_kuliah.kode_mk }}
-                  </span>
-                  <div class="mt-1 text-sm font-medium text-gray-800">{{ soal.mata_kuliah.nama_mk }}</div>
-                  <div class="text-xs text-gray-500">{{ soal.mata_kuliah.semester.nama }}</div>
-                </td>
+                                <!-- Mata Kuliah & Semester -->
+                                <td class="px-4 py-4 align-top">
+                                    <span class="inline-flex items-center h-6 px-2.5 rounded-full bg-cd-tray font-mono text-[12px] font-medium text-cd-ink tabular-nums">
+                                        {{ soal.mata_kuliah.kode_mk }}
+                                    </span>
+                                    <div class="mt-1.5 text-[14px] font-medium text-cd-ink leading-[1.35]">{{ soal.mata_kuliah.nama_mk }}</div>
+                                    <div class="text-[12.5px] text-cd-muted">{{ soal.mata_kuliah.semester.nama }}</div>
+                                </td>
 
-                <!-- Kategori -->
-                <td class="whitespace-nowrap px-4 py-4 align-top">
-                  <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/15">
-                    {{ soal.get_kategori_display }}
-                  </span>
-                </td>
+                                <!-- Kategori -->
+                                <td class="whitespace-nowrap px-4 py-4 align-top">
+                                    <span class="h-7 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center
+                                        {% if soal.kategori == 'UTS' or soal.kategori == 'UAS' %}
+                                            bg-cd-error-bg text-cd-error
+                                        {% elif soal.kategori == 'ASISTENSI' %}
+                                            bg-cd-tint text-cd-primary
+                                        {% elif soal.kategori == 'PRE_CLASS' or soal.kategori == 'POST_CLASS' %}
+                                            bg-cd-success-bg text-cd-success
+                                        {% else %}
+                                            bg-cd-tray text-cd-muted
+                                        {% endif %}">
+                                        {{ soal.get_kategori_display }}
+                                    </span>
+                                </td>
 
-                <!-- Tahun -->
-                <td class="whitespace-nowrap px-4 py-4 text-center align-top font-medium tabular-nums text-gray-700">
-                  {{ soal.tahun }}
-                </td>
+                                <!-- Tahun -->
+                                <td class="whitespace-nowrap px-4 py-4 text-center align-top font-semibold tabular-nums text-cd-ink">
+                                    {{ soal.tahun }}
+                                </td>
 
-                <!-- Tautan File & Pembahasan -->
-                <td class="whitespace-nowrap px-4 py-4 align-top">
-                  <div class="flex flex-col items-start gap-1.5">
-                    <a href="{{ soal.file_url }}" target="_blank" rel="noopener noreferrer"
-                       class="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 transition hover:bg-blue-100">
-                      <span>File Soal</span>
-                      <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                      </svg>
+                                <!-- Tautan File & Pembahasan -->
+                                <td class="whitespace-nowrap px-4 py-4 align-top">
+                                    <div class="flex flex-col items-start gap-1.5">
+                                        <a href="{{ soal.file_url }}" target="_blank" rel="noopener noreferrer"
+                                           class="inline-flex items-center gap-1 h-7 px-3 rounded-full bg-cd-tint text-[12.5px] font-medium text-cd-primary transition hover:opacity-90">
+                                            <span data-en="Problem File">File Soal</span>
+                                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                                        </a>
+                                        {% if soal.pembahasan_url %}
+                                        <a href="{{ soal.pembahasan_url }}" target="_blank" rel="noopener noreferrer"
+                                           class="inline-flex items-center gap-1 h-7 px-3 rounded-full bg-cd-success-bg text-[12.5px] font-medium text-cd-success transition hover:opacity-90">
+                                            <span data-en="Solution">Pembahasan</span>
+                                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                                        </a>
+                                        {% else %}
+                                        <span data-en="No solution yet" class="text-[12px] text-cd-muted/75 pl-1">Belum ada pembahasan</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+
+                                <!-- Aksi Edit & Hapus (hanya untuk pengunggah sendiri) -->
+                                <td class="whitespace-nowrap px-5 py-4 text-right align-top">
+                                    {% if soal.uploaded_by_id == user.id %}
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <a href="{% url 'banksoal:edit_soal' soal.pk %}"
+                                           class="inline-flex items-center h-9 px-3.5 rounded-full border border-hairline-strong bg-cd-card text-[13px] font-medium text-cd-ink transition hover:bg-cd-tray">
+                                            Edit
+                                        </a>
+                                        <form method="post"
+                                              action="{% url 'banksoal:hapus_soal' soal.pk %}"
+                                              onsubmit="return confirm('Yakin ingin menghapus soal &quot;{{ soal.judul|escapejs }}&quot;?');">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                    data-en="Delete"
+                                                    class="inline-flex items-center h-9 px-3.5 rounded-full bg-cd-error-bg text-[13px] font-medium text-cd-error transition hover:opacity-85">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                    {% else %}
+                                    <span data-en="View only" class="text-[12.5px] text-cd-muted/75">Hanya lihat</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="max-w-[560px] mx-auto rounded-[28px] bg-cd-tray p-2 backdrop-blur-md">
+            <div class="bg-cd-card rounded-[20px] p-10 border border-hairline text-center">
+                {% if active_tab == 'saya' or active_pembahasan != 'semua' %}
+                <p data-en="No Matching Problems" class="font-semibold text-[20px] text-cd-ink">Tidak ada soal yang cocok</p>
+                <p data-en="Try switching tabs or resetting the solution filter." class="mt-2 text-[15px] text-cd-muted">
+                    Coba ubah tab atau filter pembahasan yang sedang aktif.
+                </p>
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <a href="{% url 'banksoal:dashboard_asdos' %}"
+                       data-en="Reset Filter"
+                       class="h-11 px-5 rounded-full bg-cd-tray hover:bg-cd-tint text-[14px] font-medium text-cd-ink inline-flex items-center transition">
+                        Reset Filter
                     </a>
-                    {% if soal.pembahasan_url %}
-                      <a href="{{ soal.pembahasan_url }}" target="_blank" rel="noopener noreferrer"
-                         class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100">
-                        <span>Pembahasan</span>
-                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
-                      </a>
-                    {% else %}
-                      <span class="text-xs text-gray-400">Belum ada pembahasan</span>
-                    {% endif %}
-                  </div>
-                </td>
-
-                <!-- Aksi Edit & Hapus -->
-                <td class="whitespace-nowrap px-5 py-4 text-right align-top">
-                  <div class="inline-flex items-center justify-end gap-2">
-                    <a href="{% url 'banksoal:edit_soal' soal.pk %}"
-                       class="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm transition hover:bg-gray-50">
-                      Edit
+                    <a href="{% url 'banksoal:tambah_soal' %}"
+                       data-en="+ Add Problem"
+                       class="h-11 px-5 rounded-full bg-[#1257E3] hover:bg-[#0E46BD] text-white text-[14px] font-medium inline-flex items-center transition">
+                        + Tambah Soal
                     </a>
-                    <form method="post" action="{% url 'banksoal:hapus_soal' soal.pk %}"
-                          onsubmit="return confirm('Yakin ingin menghapus soal &quot;{{ soal.judul|escapejs }}&quot;?');">
-                      {% csrf_token %}
-                      <button type="submit"
-                              class="inline-flex items-center rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100">
-                        Hapus
-                      </button>
-                    </form>
-                  </div>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  {% else %}
-    <!-- Empty State -->
-    <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center shadow-sm">
-      <svg class="mx-auto h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
-      {% if active_tab == 'saya' or active_pembahasan != 'semua' %}
-        <h2 class="mt-3 text-sm font-semibold text-gray-900">Tidak ada soal yang cocok</h2>
-        <p class="mt-1 text-sm text-gray-500">Coba ubah tab atau filter pembahasan yang sedang aktif.</p>
-        <div class="mt-5 flex items-center justify-center gap-3">
-          <a href="{% url 'banksoal:dashboard_asdos' %}"
-             class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
-            Reset Filter
-          </a>
-          <a href="{% url 'banksoal:tambah_soal' %}"
-             class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700">
-            + Tambah Soal
-          </a>
+                </div>
+                {% else %}
+                <p data-en="No Problems Uploaded Yet" class="font-semibold text-[20px] text-cd-ink">Belum ada soal</p>
+                <p data-en="Start uploading exam problems and solutions for Fasilkom UI students." class="mt-2 text-[15px] text-cd-muted">
+                    Mulai tambahkan soal dan pembahasan untuk mahasiswa Fasilkom UI.
+                </p>
+                <div class="mt-6">
+                    <a href="{% url 'banksoal:tambah_soal' %}"
+                       data-en="+ Add First Problem"
+                       class="h-11 px-6 rounded-full bg-[#1257E3] hover:bg-[#0E46BD] text-white text-[14px] font-medium inline-flex items-center transition">
+                        + Tambah Soal Pertama
+                    </a>
+                </div>
+                {% endif %}
+            </div>
         </div>
-      {% else %}
-        <h2 class="mt-3 text-sm font-semibold text-gray-900">Belum ada soal</h2>
-        <p class="mt-1 text-sm text-gray-500">Mulai tambahkan soal dan pembahasan untuk mahasiswa Fasilkom UI.</p>
-        <div class="mt-5">
-          <a href="{% url 'banksoal:tambah_soal' %}"
-             class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700">
-            + Tambah Soal Pertama
-          </a>
-        </div>
-      {% endif %}
+        {% endif %}
+        {% endif %}
     </div>
-  {% endif %}
 </div>
 {% endblock %}

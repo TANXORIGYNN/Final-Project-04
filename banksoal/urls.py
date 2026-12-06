@@ -48,4 +48,7 @@ urlpatterns += [
     *_route("asdos/soal/tambah/", views_asdos, "tambah_soal", "tambah_soal"),
     *_route("asdos/soal/<int:pk>/edit/", views_asdos, "edit_soal", "edit_soal"),
     *_route("asdos/soal/<int:pk>/hapus/", views_asdos, "hapus_soal", "hapus_soal"),
+    *_route("asdos/announcement/tambah/", views_asdos, "tambah_pengumuman", "tambah_pengumuman"),
+    *_route("asdos/announcement/<int:pk>/edit/", views_asdos, "edit_pengumuman", "edit_pengumuman"),
+    *_route("asdos/announcement/<int:pk>/hapus/", views_asdos, "hapus_pengumuman", "hapus_pengumuman"),
 ]

@@ -1,7 +1,7 @@
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, render
 
-from .models import MataKuliah, Semester, Soal
+from .models import MataKuliah, Pengumuman, Semester, Soal
 
 PRODI_CHOICES = [
     ("IK", "Ilmu Komputer"),
@@ -254,10 +254,38 @@ def home(request):
             filtered_semesters.append(sem)
         daftar_semester = filtered_semesters
 
+    PRODI_LABELS_ID = {
+        "IK": "Ilmu Komputer",
+        "KKI": "Ilmu Komputer KKI",
+        "SI": "Sistem Informasi",
+        "AI": "Kecerdasan Artifisial",
+    }
+    PRODI_LABELS_EN = {
+        "IK": "Computer Science",
+        "KKI": "Computer Science IUP",
+        "SI": "Information Systems",
+        "AI": "Artificial Intelligence",
+    }
+
+    pengumuman_qs = Pengumuman.objects.select_related(
+        "mata_kuliah", "mata_kuliah__semester"
+    ).order_by("-created_at")
+    if prodi_aktif:
+        kode_prodi = {
+            kode
+            for daftar_kode in KURIKULUM_PRODI_SEMESTER.get(prodi_aktif, {}).values()
+            for kode in daftar_kode
+        }
+        pengumuman_qs = pengumuman_qs.filter(mata_kuliah__kode_mk__in=kode_prodi)
+    pengumuman_global = pengumuman_qs[:6]
+
     context = {
         "daftar_semester": daftar_semester,
         "prodi_choices": PRODI_CHOICES,
         "prodi_aktif": prodi_aktif,
+        "prodi_label": PRODI_LABELS_ID.get(prodi_aktif, ""),
+        "prodi_label_en": PRODI_LABELS_EN.get(prodi_aktif, ""),
+        "pengumuman_global": pengumuman_global,
     }
     return render(request, "banksoal/home.html", context)
 
@@ -349,9 +377,9 @@ def detail_matkul(request, matkul_id):
     )
 
     pengumuman_asdos = (
-        matkul.daftar_soal.exclude(deskripsi="")
-        .select_related("uploaded_by", "uploaded_by__profile")
-        .order_by("-created_at")[:3]
+        Pengumuman.objects.filter(mata_kuliah=matkul)
+        .select_related("created_by")
+        .order_by("-created_at")[:5]
     )
 
     context = {

@@ -84,43 +84,69 @@
                 <span data-en="Start Studying" class="text-cd-primary whitespace-nowrap">Mulai Belajar</span>
             </h2>
 
+            {% if prodi_label %}
+            <p data-en="Select a semester to access compulsory courses and exam archives for {{ prodi_label_en }}."
+               class="mt-3.5 text-[clamp(16px,1.2vw,18px)] text-cd-muted max-w-[580px] mx-auto leading-[1.5]">
+                Pilih semester untuk mengakses mata kuliah dan arsip soal program studi {{ prodi_label }}.
+            </p>
+            {% else %}
             <p data-en="Filter by study program, then select a semester. Mandatory courses will appear automatically for the chosen program."
                class="mt-3.5 text-[clamp(16px,1.2vw,18px)] text-cd-muted max-w-[580px] mx-auto leading-[1.5]">
                 Saring berdasarkan program studi lalu pilih semester. Mata kuliah wajib akan otomatis muncul sesuai prodi yang dipilih.
             </p>
+            {% endif %}
+        </div>
 
-            <!-- Clearday Segmented Control: Filter Prodi -->
-            <div class="mt-7 flex justify-center">
-                <div role="navigation" aria-label="Filter Program Studi" class="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-[22px] sm:rounded-full bg-cd-tray backdrop-blur-md">
-                    <a href="{% url 'banksoal:home' %}#pilih-semester"
-                       data-en="All Programs"
-                       class="h-11 px-4 rounded-full text-[14px] font-medium inline-flex items-center transition duration-150
-                       {% if not prodi_aktif %}
-                           bg-cd-card text-cd-ink border border-hairline
-                       {% else %}
-                           text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
-                       {% endif %}">
-                        Semua Prodi
-                    </a>
-                    {% for kode, label in prodi_choices %}
-                    <a href="{% url 'banksoal:home' %}?prodi={{ kode }}#pilih-semester"
-                       data-en="{% if kode == 'IK' %}Computer Science{% elif kode == 'KKI' %}Computer Science IUP{% elif kode == 'SI' %}Information Systems{% else %}Artificial Intelligence{% endif %}"
-                       class="h-11 px-4 rounded-full text-[14px] font-medium inline-flex items-center transition duration-150
-                       {% if prodi_aktif == kode %}
-                           bg-cd-tint text-cd-primary
-                       {% else %}
-                           text-cd-muted hover:text-cd-ink hover:bg-cd-card/60
-                       {% endif %}">
-                        {{ label }}
-                    </a>
-                    {% endfor %}
-                </div>
+        {% if not prodi_aktif %}
+        <!-- Clearday Segmented Control: Filter Prodi (hanya di Beranda) -->
+        <div class="mb-10 flex justify-center">
+            <div role="navigation" aria-label="Filter Program Studi" class="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-[22px] sm:rounded-full bg-cd-tray backdrop-blur-md">
+                <a href="{% url 'banksoal:home' %}#pilih-semester"
+                   data-en="All Programs"
+                   class="h-11 px-4 rounded-full text-[14px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 bg-cd-card text-cd-ink border border-hairline">
+                    Semua Prodi
+                </a>
+                {% for kode, label in prodi_choices %}
+                <a href="{% url 'banksoal:home' %}?prodi={{ kode }}#pilih-semester"
+                   data-en="{% if kode == 'IK' %}Computer Science{% elif kode == 'KKI' %}Computer Science IUP{% elif kode == 'SI' %}Information Systems{% else %}Artificial Intelligence{% endif %}"
+                   class="h-11 px-4 rounded-full text-[14px] font-medium whitespace-nowrap inline-flex items-center transition duration-150 text-cd-muted hover:text-cd-ink hover:bg-cd-card/60">
+                    {{ label }}
+                </a>
+                {% endfor %}
             </div>
         </div>
+        {% endif %}
 
         {% if daftar_semester %}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {% for semester in daftar_semester %}
+            {% if semester.urutan == 8 %}
+            <div aria-disabled="true"
+                 class="block rounded-[28px] bg-cd-tray/70 p-2 backdrop-blur-md opacity-70 cursor-not-allowed select-none">
+                <div class="relative overflow-hidden bg-cd-card rounded-[20px] p-7 border border-hairline h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3">
+                            <h3 class="font-semibold text-[22px] tracking-[-0.025em] text-cd-muted leading-[1.25]">
+                                {{ semester.nama }}
+                            </h3>
+                            <span data-en="Unavailable"
+                                  class="h-7 px-3 rounded-full bg-cd-tray text-cd-muted border border-hairline text-[12.5px] font-medium inline-flex items-center shrink-0">
+                                Tidak Tersedia
+                            </span>
+                        </div>
+                        <p data-en="Final project semester. No Teaching Assistants or exam archive available."
+                           class="text-[15px] text-cd-muted mt-2.5 leading-[1.5]">
+                            Semester tugas akhir. Tidak tersedia Asisten Dosen maupun arsip soal.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-hairline inline-flex items-center gap-2 text-[14.5px] font-medium text-cd-muted">
+                        <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+                        <span data-en="Unavailable">Tidak Tersedia</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
             <a href="{% url 'banksoal:daftar_matkul' semester.id %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
                class="group block rounded-[28px] bg-cd-tray p-2 backdrop-blur-md transition duration-200 ease-clearday active:bg-cd-tint">
                 <div class="relative overflow-hidden bg-cd-card rounded-[20px] p-7 border border-hairline group-hover:border-hairline-strong transition duration-200 h-full flex flex-col justify-between tray-wash">
@@ -157,6 +183,7 @@
                     </div>
                 </div>
             </a>
+            {% endif %}
             {% endfor %}
         </div>
         {% if prodi_aktif == 'KKI' %}
@@ -176,6 +203,110 @@
             </div>
         </div>
         {% endif %}
+    </div>
+</section>
+
+<!-- Section: Announcement Asdos (Global di Beranda / Per Prodi saat filter Prodi aktif) -->
+<section id="announcement-global" aria-labelledby="global-ann-heading" class="relative scroll-mt-24 pt-20 sm:pt-24 pb-8">
+    <div class="relative max-w-[1200px] mx-auto px-5 sm:px-8">
+        <div class="max-w-[760px] mx-auto text-center mb-10">
+            <div class="inline-flex items-center gap-2.5 h-8 pl-1.5 pr-4 rounded-full bg-cd-tray text-cd-ink text-[14px] font-medium mb-4 backdrop-blur-sm">
+                <span class="w-5 h-5 rounded-full bg-cd-primary text-white inline-flex items-center justify-center">
+                    <svg aria-hidden="true" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                </span>
+                <span data-en="Teaching Assistant Updates">Informasi Asisten Dosen</span>
+            </div>
+
+            <h2 id="global-ann-heading" class="font-semibold tracking-[-0.03em] leading-[1.12] text-[clamp(28px,2.8vw,40px)] text-cd-ink">
+                <span data-en="TA Announcements">Announcement Asdos</span>
+                {% if prodi_label %}
+                <span data-en="{{ prodi_label_en }}" class="text-cd-primary">{{ prodi_label }}</span>
+                {% else %}
+                <span data-en="Global" class="text-cd-primary">Global</span>
+                {% endif %}
+            </h2>
+
+            {% if prodi_label %}
+            <p data-en="Latest announcements from Teaching Assistants specifically for {{ prodi_label_en }} courses."
+               class="mt-3.5 text-[clamp(15px,1.15vw,17px)] text-cd-muted max-w-[580px] mx-auto leading-[1.5]">
+                Pengumuman terbaru dari Asisten Dosen khusus mata kuliah program studi {{ prodi_label }}.
+            </p>
+            {% else %}
+            <p data-en="Latest announcements from Teaching Assistants across all Fasilkom UI courses."
+               class="mt-3.5 text-[clamp(15px,1.15vw,17px)] text-cd-muted max-w-[580px] mx-auto leading-[1.5]">
+                Pengumuman terbaru dari Asisten Dosen dari seluruh mata kuliah Fasilkom UI.
+            </p>
+            {% endif %}
+        </div>
+
+        <div class="rounded-[28px] bg-cd-tray p-2 backdrop-blur-md">
+            <div class="bg-cd-card rounded-[20px] p-6 sm:p-7 border border-hairline">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <h3 class="font-semibold text-[17px] tracking-[-0.015em] text-cd-ink">
+                            {% if prodi_label %}
+                            <span data-en="TA Announcements ({{ prodi_label_en }})">Announcement Asdos {{ prodi_label }}</span>
+                            {% else %}
+                            <span data-en="Global TA Announcements">Announcement Asdos Global</span>
+                            {% endif %}
+                        </h3>
+                        <span data-en="{{ pengumuman_global|length }} Latest"
+                              class="h-6 px-2.5 rounded-full bg-cd-error-bg text-cd-error text-[12px] font-medium tabular-nums inline-flex items-center">
+                            {{ pengumuman_global|length }} Terbaru
+                        </span>
+                    </div>
+
+                    {% if user.is_authenticated and user.profile.is_asdos %}
+                    <a href="{% url 'banksoal:tambah_pengumuman' %}"
+                       data-en="+ Add Announcement"
+                       class="text-[14px] font-medium text-cd-primary hover:underline min-h-[36px] inline-flex items-center">
+                        + Add Announcement
+                    </a>
+                    {% endif %}
+                </div>
+
+                {% if pengumuman_global %}
+                <div class="divide-y divide-hairline">
+                    {% for item in pengumuman_global %}
+                    <div class="py-4 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="space-y-1.5 flex-1">
+                            <div class="flex flex-wrap items-center gap-2 text-[13px]">
+                                <a href="{% url 'banksoal:detail_matkul' item.mata_kuliah.id %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
+                                   class="h-6 px-2.5 rounded-full bg-cd-tint text-cd-primary font-mono text-[12px] font-medium inline-flex items-center hover:opacity-85 transition">
+                                    {{ item.mata_kuliah.kode_mk }}
+                                </a>
+                                <a href="{% url 'banksoal:detail_matkul' item.mata_kuliah.id %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
+                                   class="font-semibold text-cd-ink hover:text-cd-primary transition">
+                                    {{ item.mata_kuliah.nama_mk }}
+                                </a>
+                                <span class="text-cd-muted">&middot; {{ item.mata_kuliah.nama_tim_asdos }} &middot; <span class="font-mono font-semibold text-cd-ink">[{{ item.kode_asdos }}]</span></span>
+                                <span class="text-cd-muted tabular-nums">&middot; {{ item.created_at|date:"d M Y, H.i" }}</span>
+                                {% if item.edited_at %}
+                                <span class="text-cd-muted/85 italic tabular-nums">&middot; Edited {{ item.edited_at|date:"d M Y, H.i" }}</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-[15px] text-cd-ink/90 leading-[1.55] whitespace-pre-line">{{ item.deskripsi }}</p>
+                        </div>
+                        <a href="{% url 'banksoal:detail_matkul' item.mata_kuliah.id %}{% if prodi_aktif %}?prodi={{ prodi_aktif }}{% endif %}"
+                           data-en="Open Course"
+                           class="h-9 px-4 rounded-full bg-cd-tray hover:bg-cd-tint text-[13px] font-medium text-cd-ink inline-flex items-center shrink-0 transition">
+                            Buka Matkul
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p data-en="No announcements from Teaching Assistants for this program yet."
+                   class="text-[14.5px] text-cd-muted">
+                    {% if prodi_label %}
+                    Belum ada pengumuman dari Asdos untuk program studi {{ prodi_label }}.
+                    {% else %}
+                    Belum ada pengumuman dari Asdos. Pengumuman yang dibuat Asdos untuk mata kuliah apa pun akan otomatis tampil di sini.
+                    {% endif %}
+                </p>
+                {% endif %}
+            </div>
+        </div>
     </div>
 </section>
 {% endblock %}

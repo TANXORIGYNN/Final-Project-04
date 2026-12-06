@@ -1,65 +1,249 @@
 {% extends "banksoal/base.html" %}
+{% load static %}
 
-{% block title %}Masuk | Bank Soal Fasilkom UI{% endblock %}
+{% block title %}Login Asdos (SSO UI) | Bank Soal Fasilkom UI{% endblock %}
+
+{% block extra_head %}
+<style>
+    .login-glass-card {
+        position: relative;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.84);
+        border: 1px solid rgba(11, 18, 32, 0.10);
+        box-shadow: 0 24px 60px -22px rgba(18, 52, 120, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(22px) saturate(1.45);
+        -webkit-backdrop-filter: blur(22px) saturate(1.45);
+    }
+    html.dark .login-glass-card {
+        background: linear-gradient(145deg, rgba(22, 38, 76, 0.62) 0%, rgba(16, 30, 62, 0.56) 55%, rgba(34, 66, 134, 0.42) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 28px 64px -18px rgba(4, 10, 28, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .login-glass-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(65% 55% at 88% 82%, rgba(59, 130, 246, 0.22) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .makara-bar {
+        height: 3.5px;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #1D4ED8 0%, #60A5FA 38%, #E11D48 76%, #DC2626 100%);
+    }
+    .login-field {
+        background: rgba(244, 247, 252, 0.85);
+        border: 1px solid rgba(11, 18, 32, 0.14);
+        color: var(--cd-ink);
+    }
+    .login-field:focus-within {
+        border-color: var(--cd-primary);
+        box-shadow: 0 0 0 3px rgba(18, 87, 227, 0.16);
+    }
+    html.dark .login-field {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #F5F7FC;
+    }
+    html.dark .login-field:focus-within {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(147, 197, 253, 0.65);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+    @keyframes btn-shine-sweep {
+        0% { transform: translateX(-160%) skewX(-22deg); }
+        42%, 100% { transform: translateX(300%) skewX(-22deg); }
+    }
+    .btn-shining {
+        position: relative;
+        overflow: hidden;
+    }
+    .btn-shining::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 44%;
+        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.52) 50%, transparent 100%);
+        transform: translateX(-160%) skewX(-22deg);
+        animation: btn-shine-sweep 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        pointer-events: none;
+    }
+    .btn-shining-white {
+        background: linear-gradient(100deg, #FFFFFF 0%, #F8FAFF 68%, #DCEBFF 100%);
+        color: #0B1220;
+        box-shadow: 0 10px 26px -10px rgba(11, 18, 32, 0.28);
+    }
+    .btn-shining-white:hover {
+        background: linear-gradient(100deg, #FFFFFF 0%, #F0F6FF 65%, #CFE4FF 100%);
+    }
+    .btn-shining-white::after {
+        background: linear-gradient(90deg, transparent 0%, rgba(147, 197, 253, 0.45) 45%, rgba(255, 255, 255, 0.92) 55%, transparent 100%);
+    }
+    .btn-shining-sso {
+        background: linear-gradient(100deg, #1665F6 0%, #2563EB 55%, #1D4ED8 100%);
+        color: #FFFFFF;
+        box-shadow: 0 12px 26px -10px rgba(29, 78, 216, 0.55);
+    }
+    .btn-shining-sso:hover {
+        background: linear-gradient(100deg, #1D6BFF 0%, #2563EB 55%, #1E40AF 100%);
+    }
+    .btn-shining-sso::after {
+        animation-delay: 1.7s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .btn-shining::after { animation: none; display: none; }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="relative pt-28 sm:pt-32 pb-12">
-    <div class="relative max-w-[460px] mx-auto px-5 sm:px-0">
+<div class="relative pt-28 sm:pt-36 pb-16">
+    <div class="relative max-w-[440px] mx-auto px-5 sm:px-6">
+        <div class="login-glass-card rounded-[24px] p-7 sm:p-9">
+            <div class="relative z-10">
+                <!-- Makara Blue-Red Top Accent Bar -->
+                <div aria-hidden="true" class="makara-bar mb-6"></div>
 
-        <!-- Heading -->
-        <div class="text-center mb-8">
-            <div class="inline-flex items-center gap-2 h-8 px-4 rounded-full bg-cd-tray text-cd-ink text-[14px] font-medium mb-4 backdrop-blur-sm">
-                <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-cd-primary"></span>
-                <span data-en="SSO UI Simulation Mode">Mode Simulasi SSO UI</span>
-            </div>
+                <div class="text-center mb-6">
+                    <h1 data-en="TA Login" class="font-semibold tracking-[-0.03em] text-[26px] leading-[1.15] text-cd-ink">
+                        Login Asdos
+                    </h1>
+                </div>
 
-            <h1 class="font-semibold tracking-[-0.03em] leading-[1.1] text-[clamp(28px,3vw,40px)] text-cd-ink">
-                <span data-en="Sign in to">Masuk ke</span>
-                <span class="text-cd-primary whitespace-nowrap">Bank Soal</span>
-            </h1>
-
-            <p data-en="Teaching assistants on the whitelist automatically get access to the TA Dashboard."
-               class="mt-3 text-[16px] text-cd-muted leading-[1.55]">
-                Asdos yang terdaftar di whitelist otomatis mendapat akses ke Dashboard Asdos.
-            </p>
-        </div>
-
-        <!-- Login Tray Card -->
-        <div class="rounded-[28px] bg-cd-tray p-2 backdrop-blur-md">
-            <div class="bg-cd-card rounded-[20px] p-7 border border-hairline tray-wash">
-                <form method="post" action="{% url 'banksoal:login' %}" class="space-y-5">
+                <form id="asdos-login-form" method="post" action="{% url 'banksoal:login' %}" class="space-y-5">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ next }}">
 
-                    <div class="flex items-center h-[54px] px-5 rounded-full bg-cd-card border border-hairline-strong focus-within:border-cd-primary focus-within:ring-2 focus-within:ring-cd-primary/20 transition">
-                        <input type="text" id="username" name="username" value="{{ username }}" required
-                               maxlength="150" autocomplete="username" autocapitalize="none" spellcheck="false"
-                               placeholder="Username" aria-label="Username"
-                               class="w-full bg-transparent text-[15px] text-cd-ink placeholder:text-cd-muted focus:outline-none">
+                    <div>
+                        <label for="username" class="block text-[14px] font-semibold text-cd-ink mb-2">
+                            Username
+                        </label>
+                        <div class="login-field flex items-center h-12 rounded-[12px] px-3.5 gap-3 transition">
+                            <svg aria-hidden="true" class="w-4 h-4 text-cd-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <input type="text"
+                                   id="username"
+                                   name="username"
+                                   value="{{ username }}"
+                                   required
+                                   autocomplete="username"
+                                   autocapitalize="none"
+                                   spellcheck="false"
+                                   data-en-placeholder="SSO UI Username / NPM"
+                                   placeholder="Username SSO UI / NPM"
+                                   class="w-full bg-transparent text-[15px] text-cd-ink placeholder:text-cd-muted/80 focus:outline-none">
+                        </div>
                     </div>
 
-                    <div class="flex items-center h-[54px] px-5 rounded-full bg-cd-card border border-hairline-strong focus-within:border-cd-primary focus-within:ring-2 focus-within:ring-cd-primary/20 transition">
-                        <input type="password" id="password" name="password" required
-                               autocomplete="current-password"
-                               placeholder="Password" aria-label="Password"
-                               class="w-full bg-transparent text-[15px] text-cd-ink placeholder:text-cd-muted focus:outline-none">
+                    <div>
+                        <label for="password" class="block text-[14px] font-semibold text-cd-ink mb-2">
+                            Password
+                        </label>
+                        <div class="login-field flex items-center h-12 rounded-[12px] px-3.5 gap-3 transition">
+                            <svg aria-hidden="true" class="w-4 h-4 text-cd-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   required
+                                   autocomplete="current-password"
+                                   data-en-placeholder="Enter password"
+                                   placeholder="Masukkan password"
+                                   class="w-full bg-transparent text-[15px] text-cd-ink placeholder:text-cd-muted/80 focus:outline-none">
+                        </div>
                     </div>
 
+                    <div>
+                        <label for="kode_asdos" class="block text-[14px] font-semibold text-cd-ink mb-2">
+                            <span data-en="TA Code">Kode Asdos</span>
+                        </label>
+                        <div class="login-field flex items-center h-12 rounded-[12px] px-3.5 gap-3 transition">
+                            <svg aria-hidden="true" class="w-4 h-4 text-cd-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="14" x="3" y="5" rx="2"/>
+                                <path d="M7 15h4"/><path d="M15 15h2"/><path d="M7 11h10"/>
+                            </svg>
+                            <input type="text"
+                                   id="kode_asdos"
+                                   name="kode_asdos"
+                                   value="{{ kode_asdos }}"
+                                   required
+                                   maxlength="15"
+                                   autocapitalize="characters"
+                                   spellcheck="false"
+                                   data-en-placeholder="e.g. SRD"
+                                   placeholder="Contoh: SRD"
+                                   class="w-full bg-transparent text-[15px] font-mono uppercase text-cd-ink placeholder:normal-case placeholder:font-sans placeholder:text-cd-muted/80 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <label class="inline-flex items-center gap-2.5 text-[14px] text-cd-muted cursor-pointer select-none">
+                        <input id="remember-me" name="remember" type="checkbox" class="w-4 h-4 rounded border-hairline-strong accent-[#1257E3]">
+                        <span data-en="Remember me">Ingat saya</span>
+                    </label>
+
+                    <!-- Single Blue Primary Button with Official Makara UI Emblem & Shining Sweep -->
                     <button type="submit"
-                            class="w-full h-[54px] rounded-full bg-cd-primary hover:bg-cd-primary-hover text-white text-[15px] font-semibold inline-flex items-center justify-center gap-2 btn-primary-glow transition duration-150 group">
-                        <span data-en="Sign In">Masuk</span>
-                        <svg aria-hidden="true" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                            class="btn-shining btn-shining-sso w-full h-12 rounded-[12px] text-[15px] font-semibold inline-flex items-center justify-center gap-2.5 transition duration-150">
+                        <img src="{% static 'banksoal/makara-ui.svg' %}"
+                             alt=""
+                             aria-hidden="true"
+                             class="w-5 h-5 object-contain brightness-0 invert shrink-0">
+                        <span data-en="Login">Login</span>
                     </button>
                 </form>
+
+                <p id="sso-dev-hint"
+                   data-en="Development simulation mode: enter your whitelisted TA NPM and password above."
+                   class="mt-4 text-center text-[12px] text-cd-muted leading-[1.45]">
+                    Mode simulasi development: masukkan NPM Asdos yang terdaftar dan password di atas.
+                </p>
+
+                <div class="mt-5 pt-4 border-t border-hairline text-center">
+                    <a href="{% url 'banksoal:home' %}"
+                       data-en="Back to Home"
+                       class="text-[13.5px] font-medium text-cd-muted hover:text-cd-ink transition inline-flex items-center min-h-[36px]">
+                        Kembali ke Beranda
+                    </a>
+                </div>
             </div>
         </div>
-
-        <!-- Note for students -->
-        <p class="mt-6 text-center text-[14px] text-cd-muted leading-[1.55]">
-            <span data-en="Students can browse the question bank without signing in.">Mahasiswa bisa menelusuri bank soal tanpa login.</span>
-            <a href="{% url 'banksoal:home' %}" data-en="Go to Home"
-               class="font-medium text-cd-primary hover:text-cd-primary-hover transition">Ke Beranda</a>
-        </p>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    (function () {
+        const form = document.getElementById('asdos-login-form');
+        const userInput = document.getElementById('username');
+        const kodeInput = document.getElementById('kode_asdos');
+        const rememberCb = document.getElementById('remember-me');
+
+        const savedUser = localStorage.getItem('banksoal-remember-user');
+        const savedKode = localStorage.getItem('banksoal-remember-kode');
+        if (savedUser && userInput && !userInput.value) {
+            userInput.value = savedUser;
+            if (savedKode && kodeInput && !kodeInput.value) kodeInput.value = savedKode;
+            if (rememberCb) rememberCb.checked = true;
+        }
+
+        if (form) {
+            form.addEventListener('submit', function () {
+                if (rememberCb && rememberCb.checked) {
+                    localStorage.setItem('banksoal-remember-user', userInput.value.trim());
+                    if (kodeInput) localStorage.setItem('banksoal-remember-kode', kodeInput.value.trim().toUpperCase());
+                } else {
+                    localStorage.removeItem('banksoal-remember-user');
+                    localStorage.removeItem('banksoal-remember-kode');
+                }
+            });
+        }
+    })();
+</script>
 {% endblock %}
