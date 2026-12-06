@@ -32,6 +32,7 @@ def _route(route, module, func_name, name):
     return [path(route, view, name=name)] if view else []
 
 
+# Route auth didefinisikan langsung; route katalog & asdos lewat _route di bawah.
 urlpatterns = [
     # Auth (Anggota 1)
     path("login/", views_auth.login_view, name="login"),
