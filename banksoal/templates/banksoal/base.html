@@ -7,10 +7,10 @@
     <script>
         (function () {
             const saved = localStorage.getItem('banksoal-theme');
-            if (saved === 'dark') {
-                document.documentElement.classList.add('dark');
-            } else {
+            if (saved === 'light') {
                 document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
             }
             const savedLang = localStorage.getItem('banksoal-lang');
             if (savedLang === 'en') {
@@ -432,7 +432,13 @@
                     </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-4 text-[14px]">
+                <div class="flex flex-wrap items-center gap-3 text-[14px]">
+                    <button id="sound-toggle"
+                            type="button"
+                            aria-pressed="true"
+                            class="h-10 px-3.5 rounded-full bg-cd-tray hover:bg-cd-tint text-[13px] font-medium text-cd-ink transition">
+                        Sound On
+                    </button>
                     <button id="fluid-motion-toggle"
                             type="button"
                             aria-pressed="false"
@@ -508,6 +514,109 @@
                     applyLanguage(next);
                 });
             }
+
+            /* 1c. Soft Satisfying Tactile Click & Hover Sound (Web Audio API) */
+            const soundBtn = document.getElementById('sound-toggle');
+            let soundEnabled = localStorage.getItem('banksoal-sound') !== 'off';
+            let audioCtx = null;
+            let lastHoverEl = null;
+            let lastHoverTs = 0;
+
+            function syncSoundBtn() {
+                if (!soundBtn) return;
+                soundBtn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+                soundBtn.textContent = soundEnabled ? 'Sound On' : 'Sound Off';
+            }
+            syncSoundBtn();
+
+            function ensureAudioCtx() {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (Ctx) audioCtx = new Ctx();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(function () {});
+                }
+                return audioCtx;
+            }
+
+            function playTactile(kind) {
+                if (!soundEnabled) return;
+                const ctx = ensureAudioCtx();
+                if (!ctx || ctx.state !== 'running') return;
+                const now = ctx.currentTime;
+
+                if (kind === 'hover') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1150, now);
+                    osc.frequency.exponentialRampToValueAtTime(620, now + 0.018);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(0.024, now + 0.002);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.019);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.022);
+                } else {
+                    const osc1 = ctx.createOscillator();
+                    const g1 = ctx.createGain();
+                    osc1.type = 'triangle';
+                    osc1.frequency.setValueAtTime(520, now);
+                    osc1.frequency.exponentialRampToValueAtTime(190, now + 0.032);
+                    g1.gain.setValueAtTime(0.0001, now);
+                    g1.gain.linearRampToValueAtTime(0.065, now + 0.0025);
+                    g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
+                    osc1.connect(g1);
+                    g1.connect(ctx.destination);
+                    osc1.start(now);
+                    osc1.stop(now + 0.04);
+
+                    const osc2 = ctx.createOscillator();
+                    const g2 = ctx.createGain();
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(1650, now);
+                    osc2.frequency.exponentialRampToValueAtTime(900, now + 0.013);
+                    g2.gain.setValueAtTime(0.0001, now);
+                    g2.gain.linearRampToValueAtTime(0.022, now + 0.0015);
+                    g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
+                    osc2.connect(g2);
+                    g2.connect(ctx.destination);
+                    osc2.start(now);
+                    osc2.stop(now + 0.018);
+                }
+            }
+
+            if (soundBtn) {
+                soundBtn.addEventListener('click', function () {
+                    soundEnabled = !soundEnabled;
+                    localStorage.setItem('banksoal-sound', soundEnabled ? 'on' : 'off');
+                    syncSoundBtn();
+                    if (soundEnabled) playTactile('click');
+                });
+            }
+
+            const INTERACTIVE_SEL = 'button:not(:disabled), a[href], select:not(:disabled), [role="button"]';
+            document.addEventListener('pointerover', function (e) {
+                if (e.pointerType === 'touch') return;
+                const el = e.target && e.target.closest ? e.target.closest(INTERACTIVE_SEL) : null;
+                if (!el || el === lastHoverEl) {
+                    if (!el) lastHoverEl = null;
+                    return;
+                }
+                lastHoverEl = el;
+                const ts = performance.now();
+                if (ts - lastHoverTs < 50) return;
+                lastHoverTs = ts;
+                playTactile('hover');
+            }, { passive: true });
+
+            document.addEventListener('pointerdown', function (e) {
+                ensureAudioCtx();
+                const el = e.target && e.target.closest ? e.target.closest(INTERACTIVE_SEL) : null;
+                if (el && el !== soundBtn) playTactile('click');
+            }, { passive: true });
 
             /* 2. Clearday Floating Pill Header Transition on Hero Pages */
             const header = document.getElementById('site-header');
