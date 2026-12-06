@@ -1,10 +1,15 @@
 """
 [Anggota 1] Autentikasi: login simulasi SSO UI, logout, dan helper role.
 
-TODO: Ganti login simulasi dengan SSO UI (CAS sso.ui.ac.id) saat tahap produksi.
-Logika penentuan role (cek WhitelistAsdos) di `_sinkronkan_user` bisa dipakai ulang.
+Login simulasi memakai username + password akun SSO dummy (`AKUN_SSO_SIMULASI`).
+Dari akun itu kita tahu NPM dan nama, sama seperti atribut yang nanti dikirim CAS.
+
+TODO: Ganti `_cek_sso_simulasi` dengan validasi tiket SSO UI (CAS sso.ui.ac.id)
+saat tahap produksi. `_sinkronkan_user` (cek WhitelistAsdos) tetap dipakai.
 """
+import hmac
 from functools import wraps
+from urllib.parse import urlsplit
 
 from django.contrib import messages
 from django.contrib.auth import login, logout
@@ -12,15 +17,46 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
+from django.urls import Resolver404, resolve
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .models import UserProfile, WhitelistAsdos
 
 
-def _sinkronkan_user(npm, nama_lengkap):
-    """Buat/ambil User + UserProfile untuk NPM ini, role ditentukan dari WhitelistAsdos."""
-    user, _ = User.objects.get_or_create(username=npm)
+# Akun SSO dummy (development saja). Untuk mencoba role Asdos,
+# tambahkan NPM-nya ke Whitelist Asdos lewat Django Admin.
+AKUN_SSO_SIMULASI = {
+    "aziz.rahman": {"password": "calonsummacumlaude", "npm": "2606767676", "nama": "Aziz Rahman"},
+    "siti.aminah": {"password": "siti123", "npm": "2306234567", "nama": "Siti Aminah"},
+    "andi.wijaya": {"password": "andi123", "npm": "2206345678", "nama": "Andi Wijaya"},
+    "gojo.satoru": {"password": "gojo123", "npm": "2406123456", "nama": "Gojo Satoru"},
+}
+
+
+def _cek_sso_simulasi(username, password):
+    """Kembalikan atribut akun (npm, nama) jika username + password cocok, selain itu None."""
+    akun = AKUN_SSO_SIMULASI.get(username)
+    if akun is None or not hmac.compare_digest(akun["password"], password):
+        return None
+    return {"npm": akun["npm"], "nama": akun["nama"]}
+
+
+def _sinkronkan_user(username, npm, nama_lengkap):
+    """Buat/ambil User + UserProfile untuk akun SSO ini, role ditentukan dari WhitelistAsdos."""
+    profile = UserProfile.objects.select_related("user").filter(npm=npm).first()
+    if profile is not None:
+        # NPM sudah punya akun (mis. dari simulasi lama dengan username = NPM).
+        user = profile.user
+        if user.username != username:
+            user.username = username
+            user.save(update_fields=["username"])
+    else:
+        user, dibuat = User.objects.get_or_create(username=username)
+        if dibuat:
+            user.set_unusable_password()
+            user.save(update_fields=["password"])
+
     role = "ASDOS" if WhitelistAsdos.objects.filter(npm=npm).exists() else "MAHASISWA"
     UserProfile.objects.update_or_create(
         user=user,
@@ -29,12 +65,33 @@ def _sinkronkan_user(npm, nama_lengkap):
     return user
 
 
+# Nama route (lihat urls.py) yang hanya boleh dibuka Asdos.
+HALAMAN_KHUSUS_ASDOS = {"dashboard_asdos", "tambah_soal", "edit_soal", "hapus_soal"}
+
+
+def _boleh_dibuka(user, next_url):
+    """False jika `next_url` adalah halaman khusus Asdos dan user bukan Asdos."""
+    try:
+        match = resolve(urlsplit(next_url).path)
+    except Resolver404:
+        return True
+    if match.namespace == "banksoal" and match.url_name in HALAMAN_KHUSUS_ASDOS:
+        profile = getattr(user, "profile", None)
+        return profile is not None and profile.is_asdos
+    return True
+
+
 def _redirect_aman(request, next_url):
-    if next_url and url_has_allowed_host_and_scheme(
-        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    """Ikuti `next` jika aman dan boleh dibuka user ini; selain itu kembali ke katalog."""
+    if (
+        next_url
+        and url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        )
+        and _boleh_dibuka(request.user, next_url)
     ):
         return redirect(next_url)
-    return redirect("/")
+    return redirect("banksoal:home")
 
 
 def login_view(request):
@@ -43,23 +100,20 @@ def login_view(request):
     if request.user.is_authenticated:
         return _redirect_aman(request, next_url)
 
-    context = {"next": next_url, "npm": "", "nama_lengkap": ""}
+    context = {"next": next_url, "username": ""}
 
     if request.method == "POST":
-        npm = request.POST.get("npm", "").strip()
-        nama_lengkap = request.POST.get("nama_lengkap", "").strip()
-        context.update({"npm": npm, "nama_lengkap": nama_lengkap})
+        username = request.POST.get("username", "").strip().lower()
+        password = request.POST.get("password", "")
+        context["username"] = username
 
-        if not npm.isdigit() or len(npm) > 15:
-            messages.error(request, "NPM harus berupa angka (maksimal 15 digit).")
-        elif not nama_lengkap:
-            messages.error(request, "Nama lengkap wajib diisi.")
-        elif UserProfile.objects.filter(npm=npm).exclude(user__username=npm).exists():
-            messages.error(request, "NPM ini sudah terhubung dengan akun lain. Hubungi admin.")
+        atribut = _cek_sso_simulasi(username, password)
+        if atribut is None:
+            messages.error(request, "Username atau password SSO salah.")
         else:
-            user = _sinkronkan_user(npm, nama_lengkap)
+            user = _sinkronkan_user(username, atribut["npm"], atribut["nama"])
             login(request, user)
-            messages.success(request, f"Selamat datang, {nama_lengkap}!")
+            messages.success(request, f"Selamat datang, {atribut['nama']}!")
             return _redirect_aman(request, next_url)
 
     return render(request, "banksoal/login.html", context)
