@@ -1,35 +1,45 @@
-# Final-Project-04
-Website untuk Final Project DDP1B Kelompok 04
+# Bank Soal Fasilkom UI
 
-## Bank Soal Fasilkom UI
+Website kumpulan soal latihan, kuis, UTS, UAS, pembahasan, dan pengumuman resmi Asisten Dosen untuk mahasiswa Fakultas Ilmu Komputer Universitas Indonesia (**Final Project DDP 1B Kelompok 04**).
 
-Bank Soal Fasilkom UI adalah website kumpulan soal latihan dan ujian untuk mahasiswa Fasilkom UI. Asisten dosen (asdos) mengunggah soal, dan mahasiswa dapat mencari serta mengakses soal-soal tersebut dengan mudah.
+## Video Presentasi & Demo
 
-### Fitur
-- **Login dengan SSO UI (Simulasi)** — masuk menggunakan akun UI.
-- **Telusuri soal per semester dan mata kuliah** — mulai dari semester, pilih mata kuliah, lalu lihat daftar soalnya.
-- **Filter kategori** — Pre-Class Quiz, Post-Class Quiz, Latihan Asistensi / Lab, UTS, UAS, dan lainnya.
-- **Urut berdasarkan tahun** — soal terbaru tampil paling atas.
-- **Soal dan pembahasan** — setiap soal memiliki link file soal, dan bisa dilengkapi link pembahasan.
-- **Dashboard asdos** — asdos dapat menambah, mengubah, dan menghapus soal.
+Tonton video presentasi, demo aplikasi, dan pemaparan arsitektur kode di YouTube:
+https://youtu.be/59oJRzO2s_Q
 
-### Teknologi
-Django, SQLite, dan Tailwind CSS.
+## Anggota Kelompok 4
 
-## Dependensi
+1. **Azis Rahman** (`2606805525`)
+2. **Sarahdewi Andini Djermani** (`2606860170`)
+3. **Tristan Fiqri Arya Darmawan** (`2606888534`)
 
-Yang perlu disiapkan cuma Python 3.12 ke atas, karena Django 6 sudah tidak bisa dipakai di versi Python yang lebih lama. Library yang dipakai hanya Django 6.1.4 (ada di `requirements.txt`). Database pakai SQLite yang sudah ikut terpasang bersama Python, dan Tailwind diambil dari CDN, jadi tidak perlu install Node.js atau npm.
+## Fitur Utama
+
+- **Login SSO UI (Simulasi) & Kontrol Akses Role:** Autentikasi memakai akun SSO simulasi dan pencocokan NPM terhadap tabel `WhitelistAsdos`. Akses halaman `/asdos/` dibatasi khusus untuk role `ASDOS`, dilengkapi input **Kode Asdos** saat login yang terkunci otomatis untuk mencegah penyalahgunaan identitas.
+- **Katalog Kurikulum Resmi Fasilkom UI:** Menelusuri 135 mata kuliah resmi lintas 4 program studi (**Ilmu Komputer**, **Ilmu Komputer KKI**, **Sistem Informasi**, dan **Kecerdasan Artifisial**) dari Semester 1 hingga Mata Kuliah Pilihan (Semester 8 dan Kerja Praktik ditandai tidak tersedia karena tanpa Asdos).
+- **Filter Kategori, Tahun, & Pencarian:** Menyaring soal berdasarkan kategori (*Pre-Class Quiz*, *Post-Class Quiz*, *Latihan Asistensi / Lab*, *UTS*, *UAS*, *Lainnya*), tahun terbaru, dan kata kunci judul.
+- **Soal & Pembahasan Berbasis Tautan:** Setiap soal menyimpan tautan file soal serta tautan pembahasan opsional agar arsip aman dan ringan.
+- **Announcement Asdos Terintegrasi:** Pengumuman tampil secara global di Beranda, tersaring otomatis per program studi, dan spesifik di halaman tiap mata kuliah lengkap dengan tim asdos, kode asdos, serta stempel waktu edit.
+- **Dashboard Asdos & Proteksi Kepemilikan:** Asdos dapat menambah, mengedit, dan menghapus soal maupun pengumuman miliknya sendiri, sementara soal milik asdos lain hanya dapat dilihat (*read-only*).
+- **Tema & Bahasa:** Mendukung Dark Mode / Light Mode serta Bahasa Indonesia / Inggris (`ID / EN`).
+
+## Teknologi & Dependensi
+
+- **Python 3.12+** (diperlukan oleh Django 6)
+- **Django 6.1.4** (tercantum di `requirements.txt`)
+- **SQLite** (bawaan Python)
+- **Tailwind CSS via CDN** (tidak memerlukan Node.js / npm)
 
 ## Instalasi
 
-Clone dulu repo ini, lalu masuk ke foldernya.
+Clone repository ini, lalu masuk ke folder proyek:
 
 ```bash
-git clone git@github.com:TANXORIGYNN/Final-Project-04.git
+git clone https://github.com/TANXORIGYNN/Final-Project-04.git
 cd Final-Project-04
 ```
 
-Buat virtual environment dan aktifkan.
+Buat virtual environment dan aktifkan:
 
 ```bash
 python -m venv venv
@@ -41,20 +51,20 @@ venv\Scripts\activate
 source venv/bin/activate
 ```
 
-Install Django dari `requirements.txt`.
+Install dependensi dari `requirements.txt`:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-File `db.sqlite3` tidak ikut di-push ke repo, jadi database perlu dibuat sendiri. Setelah itu isi data semester dan mata kuliah pakai command `seed_kurikulum` yang sudah kami siapkan.
+Buat database lokal dan isi data kurikulum resmi Fasilkom UI (semester & 135 mata kuliah):
 
 ```bash
 python manage.py migrate
 python manage.py seed_kurikulum
 ```
 
-Kalau mau mengelola data lewat halaman admin Django, buat juga akun superuser.
+Untuk mengelola data lewat Django Admin, buat akun superuser:
 
 ```bash
 python manage.py createsuperuser
@@ -62,14 +72,22 @@ python manage.py createsuperuser
 
 ## Cara Menjalankan
 
-Dengan virtual environment yang masih aktif, jalankan server:
+Dengan virtual environment yang masih aktif, jalankan server lokal:
 
 ```bash
 python manage.py runserver
 ```
 
-Lalu buka `http://127.0.0.1:8000/` di browser.
+Buka `http://127.0.0.1:8000/` di browser.
 
-Login SSO di project ini masih simulasi. Akun yang bisa dipakai ada di variabel `AKUN_SSO_SIMULASI` di file `banksoal/views_auth.py`.
+### Mencoba Login Asdos (Simulasi SSO UI)
 
-Secara default semua akun masuk sebagai mahasiswa. Untuk mencoba dashboard asdos, buka `/admin`, login dengan akun superuser, lalu tambahkan NPM akun tersebut ke **Whitelist Asdos**. Setelah logout dan login lagi, akun itu sudah jadi asdos.
+Login SSO pada tahap pengembangan menggunakan akun simulasi yang terdaftar di variabel `AKUN_SSO_SIMULASI` pada file `banksoal/views_auth.py`.
+
+Secara default semua akun masuk sebagai **Mahasiswa**. Untuk mencoba **Dashboard Asdos**, buka `/admin`, login dengan akun superuser, lalu tambahkan NPM akun tersebut ke menu **Whitelist Asdos**. Setelah logout dan login kembali (beserta pengisian Kode Asdos), akun tersebut otomatis memperoleh akses penuh sebagai Asdos.
+
+### Menjalankan Unit & Integration Test
+
+```bash
+python manage.py test
+```
